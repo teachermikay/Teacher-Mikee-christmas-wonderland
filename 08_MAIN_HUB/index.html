@@ -1,0 +1,3296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Christmas Wonderland – English Adventure</title>
+
+  <!-- Google Fonts: Lilita One & Balsamiq Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400&family=Lilita+One&display=swap" rel="stylesheet" />
+
+  <!-- Shared Learning Data & Game Registry -->
+  <script src="../06_SHARED_DATA/shared-data.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE RESET
+       ========================================================================== */
+    :root {
+      --cw-red: #c92a2a;
+      --cw-red-dark: #961b1b;
+      --cw-red-light: #ff6b6b;
+      --cw-green: #1e6b3a;
+      --cw-green-dark: #124725;
+      --cw-green-light: #37b24d;
+      --cw-gold: #f59f00;
+      --cw-gold-light: #ffe066;
+      --cw-gold-dark: #b87400;
+      --cw-cream: #fff9eb;
+      --cw-snow: #ffffff;
+      --cw-night: #12263a;
+      --cw-ink: #2b2118;
+      --cw-muted: #5c4d3c;
+
+      --font-title: "Lilita One", "Comic Sans MS", "Trebuchet MS", cursive, sans-serif;
+      --font-body: "Balsamiq Sans", "Comic Sans MS", system-ui, -apple-system, sans-serif;
+
+      --shadow-soft: 0 10px 25px rgba(18, 38, 58, 0.25);
+      --shadow-card: 0 14px 32px rgba(18, 38, 58, 0.32), 0 4px 0 rgba(0, 0, 0, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: manipulation;
+      font-family: var(--font-body);
+      color: var(--cw-ink);
+      background: #14365c;
+    }
+
+    /* ==========================================================================
+       2. SCENE BACKDROP, TWINKLING LIGHTS & SNOWFALL
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: url("../01_MAIN_MENU/main_background.jpg");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      transition: filter 0.35s ease, transform 0.5s ease;
+    }
+
+    .app-shell.inner-screen .scene-bg {
+      filter: brightness(0.86) blur(2px);
+      transform: scale(1.02);
+    }
+
+    .scene-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(10, 25, 44, 0.04) 48%, rgba(8, 18, 32, 0.36) 100%);
+    }
+
+    .fairy-lights {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 34px;
+      z-index: 4;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 12px;
+      overflow: hidden;
+    }
+
+    .fairy-lights::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: -2%;
+      right: -2%;
+      height: 12px;
+      border-bottom: 3px solid rgba(25, 45, 32, 0.85);
+      border-radius: 50%;
+    }
+
+    .bulb {
+      width: 13px;
+      height: 19px;
+      margin-top: 10px;
+      border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+      position: relative;
+      animation: twinkle 2.2s infinite ease-in-out alternate;
+    }
+
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 3.5px;
+      width: 6px;
+      height: 5px;
+      background: #233829;
+      border-radius: 2px;
+    }
+
+    .bulb:nth-child(4n+1) { background: #ff4d4d; box-shadow: 0 0 14px #ff4d4d; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffd43b; box-shadow: 0 0 14px #ffd43b; animation-delay: 0.55s; }
+    .bulb:nth-child(4n+3) { background: #40c057; box-shadow: 0 0 14px #40c057; animation-delay: 1.1s; }
+    .bulb:nth-child(4n+4) { background: #4dabf7; box-shadow: 0 0 14px #4dabf7; animation-delay: 1.65s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.55; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    #snowCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    body.animations-off .bulb,
+    body.animations-off .character-float,
+    body.animations-off .logo-glow,
+    body.animations-off .helper-mascot-float,
+    body.animations-off .game-logo-item {
+      animation: none !important;
+    }
+    body.animations-off #snowCanvas {
+      display: none;
+    }
+
+    /* ==========================================================================
+       3. TOP NAVIGATION HEADER (SECONDARY SCREENS)
+       ========================================================================== */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: clamp(14px, 2vh, 22px) clamp(16px, 3vw, 36px) 4px;
+      min-height: 68px;
+      flex-shrink: 0;
+    }
+
+    .top-bar.hidden {
+      display: none;
+    }
+
+    .top-bar-left, .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 145px;
+    }
+
+    .top-bar-center-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .top-bar-right {
+      justify-content: flex-end;
+    }
+
+    .emblem-mini {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+    }
+
+    .screen-header-badge {
+      background: linear-gradient(180deg, #fffdf7 0%, #f7ebd2 100%);
+      border: 4px solid var(--cw-gold);
+      border-radius: 999px;
+      padding: 6px 26px;
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+    }
+
+    .screen-header-badge h2 {
+      font-family: var(--font-title);
+      font-size: clamp(1.2rem, 2.4vw, 1.85rem);
+      color: var(--cw-red);
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+    }
+
+    .screen-header-badge p {
+      font-size: clamp(0.8rem, 1.2vw, 0.95rem);
+      font-weight: 700;
+      color: var(--cw-green-dark);
+    }
+
+    /* ==========================================================================
+       4. BUTTONS (CLASSROOM TOUCH-FRIENDLY)
+       ========================================================================== */
+    .btn {
+      font-family: var(--font-body);
+      font-weight: 700;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+      text-decoration: none;
+      line-height: 1.1;
+      touch-action: manipulation;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.04);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.98);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-nav {
+      background: linear-gradient(180deg, #fffef9 0%, #f3e4c3 100%);
+      color: var(--cw-ink);
+      border: 3px solid var(--cw-gold);
+      padding: 9px 18px;
+      font-size: clamp(0.95rem, 1.45vw, 1.12rem);
+      box-shadow: 0 4px 0 var(--cw-gold-dark), 0 8px 16px rgba(0, 0, 0, 0.22);
+      min-height: 46px;
+    }
+
+    .btn-home {
+      background: linear-gradient(180deg, #ff6b6b 0%, var(--cw-red) 100%);
+      color: #fff;
+      border: 3px solid #ffe066;
+      padding: 9px 18px;
+      font-size: clamp(0.95rem, 1.45vw, 1.12rem);
+      box-shadow: 0 4px 0 var(--cw-red-dark), 0 8px 16px rgba(0, 0, 0, 0.22);
+      min-height: 46px;
+    }
+
+    /* ==========================================================================
+       5. SCREEN CONTAINER & VIEWS
+       ========================================================================== */
+    .views-wrapper {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(6px, 1.4vh, 16px) clamp(12px, 2.5vw, 32px) clamp(10px, 1.8vh, 20px);
+    }
+
+    .view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      max-width: 1440px;
+      animation: viewFadeIn 0.25s ease-out;
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ==========================================================================
+       6. VIEW 1: MAIN MENU
+       ========================================================================== */
+    .main-menu-stage {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr minmax(320px, 600px) 1fr;
+      align-items: center;
+      gap: 12px;
+      padding-top: 10px;
+    }
+
+    .character-column {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: clamp(10px, 2.5vh, 28px);
+      pointer-events: none;
+      position: relative;
+    }
+
+    .character-pair {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .character-sprite {
+      max-height: clamp(190px, 36vh, 340px);
+      max-width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
+    }
+
+    .character-sprite.companion {
+      max-height: clamp(130px, 24vh, 220px);
+      margin-left: -24px;
+    }
+
+    .character-sprite.companion-right {
+      max-height: clamp(130px, 24vh, 220px);
+      margin-right: -24px;
+    }
+
+    .character-float {
+      animation: gentleFloat 3.6s ease-in-out infinite alternate;
+    }
+
+    .character-float.delay {
+      animation-delay: 1.4s;
+    }
+
+    @keyframes gentleFloat {
+      0% { transform: translateY(0px) rotate(-1deg); }
+      100% { transform: translateY(-9px) rotate(1.2deg); }
+    }
+
+    .menu-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: clamp(8px, 1.4vh, 14px);
+      z-index: 6;
+    }
+
+    .logo-container {
+      width: 100%;
+      max-width: clamp(300px, 48vw, 560px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .main-logo-img {
+      width: 100%;
+      height: auto;
+      max-height: clamp(190px, 38vh, 340px);
+      object-fit: contain;
+    }
+
+    .logo-glow {
+      animation: softGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes softGlow {
+      0% { filter: drop-shadow(0 10px 20px rgba(18, 38, 58, 0.38)); }
+      100% { filter: drop-shadow(0 14px 28px rgba(255, 224, 102, 0.65)); }
+    }
+
+    .menu-buttons {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.2vh, 13px);
+    }
+
+    .btn-menu-primary {
+      width: 100%;
+      min-height: clamp(50px, 6.8vh, 64px);
+      font-size: clamp(1.18rem, 2vw, 1.55rem);
+      letter-spacing: 0.8px;
+      border-width: 4px;
+      border-style: solid;
+    }
+
+    .btn-learning {
+      background: linear-gradient(180deg, #ff5959 0%, var(--cw-red) 100%);
+      border-color: var(--cw-gold-light);
+      color: #ffffff;
+      box-shadow: 0 6px 0 var(--cw-red-dark), 0 12px 22px rgba(0, 0, 0, 0.32);
+      text-shadow: 0 2px 0 var(--cw-red-dark);
+    }
+
+    .btn-games {
+      background: linear-gradient(180deg, #37b24d 0%, var(--cw-green) 100%);
+      border-color: var(--cw-gold-light);
+      color: #ffffff;
+      box-shadow: 0 6px 0 var(--cw-green-dark), 0 12px 22px rgba(0, 0, 0, 0.32);
+      text-shadow: 0 2px 0 var(--cw-green-dark);
+    }
+
+    .btn-international {
+      background: linear-gradient(180deg, #339af0 0%, #1864ab 100%);
+      border-color: var(--cw-gold-light);
+      color: #ffffff;
+      box-shadow: 0 6px 0 #10457a, 0 12px 22px rgba(0, 0, 0, 0.32);
+      text-shadow: 0 2px 0 #10457a;
+    }
+
+    .btn-settings {
+      width: 82%;
+      align-self: center;
+      min-height: clamp(42px, 5.4vh, 50px);
+      font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+      background: linear-gradient(180deg, #fffdf7 0%, #f5e6c4 100%);
+      border: 3px solid var(--cw-gold);
+      color: var(--cw-ink);
+      box-shadow: 0 5px 0 var(--cw-gold-dark), 0 10px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ==========================================================================
+       7. VIEW 2: LEVEL SELECTION (LEARNING MENU)
+       ========================================================================== */
+    .levels-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(14px, 2.2vw, 28px);
+      align-items: stretch;
+      max-height: 78vh;
+    }
+
+    .level-card {
+      background: linear-gradient(180deg, #ffffff 0%, var(--cw-cream) 100%);
+      border: 5px solid var(--cw-gold);
+      border-radius: var(--radius-xl);
+      padding: clamp(12px, 1.8vh, 20px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .level-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--cw-red);
+      box-shadow: 0 18px 36px rgba(18, 38, 58, 0.38);
+    }
+
+    .level-thumb-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 220px;
+      border-radius: var(--radius-lg);
+      background: #e8f4ff;
+      border: 3px solid rgba(245, 159, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .level-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .level-grade-pill {
+      margin-top: 10px;
+      background: var(--cw-green);
+      color: #fff;
+      font-weight: 700;
+      font-size: clamp(0.88rem, 1.35vw, 1.08rem);
+      padding: 5px 16px;
+      border-radius: 999px;
+    }
+
+    .level-card h3 {
+      font-family: var(--font-title);
+      font-size: clamp(1.2rem, 2.1vw, 1.65rem);
+      color: var(--cw-red);
+      margin-top: 8px;
+      line-height: 1.15;
+    }
+
+    .level-card p {
+      font-size: clamp(0.88rem, 1.3vw, 1.05rem);
+      color: var(--cw-muted);
+      margin: 6px 0 12px;
+      line-height: 1.3;
+    }
+
+    .level-card .btn-start-level {
+      width: 100%;
+      min-height: 48px;
+      background: linear-gradient(180deg, #ff5959 0%, var(--cw-red) 100%);
+      color: #fff;
+      border: 3px solid var(--cw-gold-light);
+      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      box-shadow: 0 5px 0 var(--cw-red-dark);
+    }
+
+    /* ==========================================================================
+       8. VIEW 3: LEVEL ACTIVITY MENU (VOCABULARY vs SENTENCE LEARNING)
+       ========================================================================== */
+    .activity-choice-wrapper {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 2.5vw, 30px);
+    }
+
+    .level-guide-mascot {
+      width: clamp(150px, 20vw, 240px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .level-guide-mascot img {
+      width: 100%;
+      max-height: 310px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.35));
+    }
+
+    .activity-choice-grid {
+      flex: 1;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: clamp(18px, 3vw, 32px);
+      justify-content: center;
+    }
+
+    .activity-card {
+      background: linear-gradient(180deg, #ffffff 0%, var(--cw-cream) 100%);
+      border: 5px solid var(--cw-gold);
+      border-radius: var(--radius-xl);
+      padding: clamp(20px, 3vh, 32px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .activity-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--cw-green);
+    }
+
+    .activity-icon-img {
+      width: clamp(96px, 15vh, 134px);
+      height: clamp(96px, 15vh, 134px);
+      object-fit: contain;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.16));
+    }
+
+    .activity-card h3 {
+      font-family: var(--font-title);
+      font-size: clamp(1.45rem, 2.5vw, 2rem);
+      color: var(--cw-green-dark);
+    }
+
+    .activity-card p {
+      font-size: clamp(0.95rem, 1.4vw, 1.12rem);
+      color: var(--cw-muted);
+      line-height: 1.35;
+    }
+
+    .activity-count-badge {
+      background: #e6fcf5;
+      border: 2px solid var(--cw-green);
+      color: var(--cw-green-dark);
+      font-weight: 700;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 1rem;
+    }
+
+    /* ==========================================================================
+       9. VIEW 4: ENHANCED LEARNING STAGE (VOCABULARY & SENTENCES)
+       ========================================================================== */
+    .learning-stage {
+      width: 100%;
+      max-width: 1120px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(8px, 1.2vh, 14px);
+    }
+
+    .learning-toolbar {
+      width: 100%;
+      background: rgba(255, 250, 240, 0.96);
+      border: 3px solid var(--cw-gold);
+      border-radius: 22px;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow-soft);
+      flex-shrink: 0;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .segmented-pill {
+      display: inline-flex;
+      background: #efe4cc;
+      border: 2px solid var(--cw-gold-dark);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: clamp(0.84rem, 1.25vw, 1rem);
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--cw-ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 38px;
+    }
+
+    .seg-btn.active {
+      background: var(--cw-red);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(150, 27, 27, 0.35);
+    }
+
+    .seg-btn.focus-active {
+      background: var(--cw-green);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(18, 71, 37, 0.35);
+    }
+
+    .btn-tool {
+      background: linear-gradient(180deg, #fffdf7 0%, #f3e4c3 100%);
+      border: 2.5px solid var(--cw-gold-dark);
+      color: var(--cw-ink);
+      padding: 7px 15px;
+      font-size: clamp(0.86rem, 1.25vw, 1rem);
+      min-height: 42px;
+      box-shadow: 0 3px 0 rgba(184, 116, 0, 0.45);
+    }
+
+    .btn-tool.active-state {
+      background: linear-gradient(180deg, #ffd43b 0%, #f59f00 100%);
+      color: var(--cw-ink);
+      border-color: var(--cw-red);
+    }
+
+    .btn-show-all {
+      background: linear-gradient(180deg, #339af0 0%, #1971c2 100%);
+      color: #fff;
+      border: 2.5px solid var(--cw-gold-light);
+      padding: 7px 16px;
+      font-size: clamp(0.86rem, 1.25vw, 1rem);
+      min-height: 42px;
+      box-shadow: 0 3px 0 #1864ab;
+    }
+
+    .flashcard-board {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      background: linear-gradient(180deg, #ffffff 0%, #fffaf0 100%);
+      border: 5px solid var(--cw-gold);
+      border-radius: 28px;
+      box-shadow: var(--shadow-card);
+      padding: clamp(10px, 1.6vh, 18px) clamp(14px, 2.2vw, 24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-status-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .progress-pill {
+      background: var(--cw-red);
+      color: #fff;
+      border: 2.5px solid var(--cw-gold-light);
+      font-weight: 700;
+      font-size: clamp(0.95rem, 1.45vw, 1.18rem);
+      padding: 4px 18px;
+      border-radius: 999px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .seen-badge {
+      background: #e6fcf5;
+      border: 2px solid var(--cw-green);
+      color: var(--cw-green-dark);
+      font-weight: 700;
+      font-size: clamp(0.85rem, 1.2vw, 1rem);
+      padding: 4px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .unique-counter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .unique-pill {
+      background: #fff3bf;
+      border: 2px solid var(--cw-gold-dark);
+      color: var(--cw-ink);
+      font-weight: 700;
+      font-size: clamp(0.88rem, 1.25vw, 1.05rem);
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .unique-pill.completed {
+      background: #d3f9d8;
+      border-color: var(--cw-green);
+      color: var(--cw-green-dark);
+    }
+
+    .btn-mini-reset {
+      background: #fff5f5;
+      border: 2px solid #fa5252;
+      color: #c92a2a;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      min-height: 32px;
+    }
+
+    .completion-banner {
+      background: linear-gradient(90deg, #d3f9d8 0%, #fff3bf 50%, #d3f9d8 100%);
+      border: 2px solid var(--cw-green);
+      color: var(--cw-green-dark);
+      font-weight: 700;
+      font-size: clamp(0.92rem, 1.3vw, 1.08rem);
+      padding: 5px 18px;
+      border-radius: 999px;
+      text-align: center;
+      animation: viewFadeIn 0.25s ease;
+    }
+
+    .vocab-presentation-area {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1.4vh, 14px);
+      padding: 4px 0;
+    }
+
+    .vocab-presentation-area.word-focus .vocab-visual-box {
+      flex: 0 1 42%;
+      max-height: 210px;
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vocab-presentation-area.word-focus .vocab-word-box {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 780px;
+      background: linear-gradient(180deg, #f3faf5 0%, #e1f5e8 100%);
+      border: 4px solid var(--cw-green);
+      border-radius: 24px;
+      padding: clamp(12px, 2vh, 22px) 28px;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(30, 107, 58, 0.14);
+    }
+
+    .vocab-presentation-area.word-focus .vocab-word-text {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: clamp(2.4rem, 5.4vw, 4.2rem);
+      color: var(--cw-ink);
+      letter-spacing: 0.6px;
+      line-height: 1.1;
+    }
+
+    .vocab-presentation-area.picture-focus .vocab-visual-box {
+      flex: 1 1 68%;
+      min-height: 0;
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vocab-presentation-area.picture-focus .vocab-word-box {
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 280px;
+      max-width: 640px;
+      background: #fff9eb;
+      border: 3px solid var(--cw-gold);
+      border-radius: 999px;
+      padding: 8px 28px;
+      text-align: center;
+    }
+
+    .vocab-presentation-area.picture-focus .vocab-word-text {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: clamp(1.5rem, 3vw, 2.3rem);
+      color: var(--cw-ink);
+    }
+
+    .vocab-visual-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.18));
+    }
+
+    .flip-card-scene {
+      width: 100%;
+      max-width: 720px;
+      flex: 1;
+      min-height: 0;
+      perspective: 1400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: 440px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    body.animations-off .flip-card-inner {
+      transition: none;
+    }
+
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 26px;
+      border: 5px solid var(--cw-green);
+      background: linear-gradient(180deg, #ffffff 0%, #f4fbf7 100%);
+      box-shadow: 0 10px 24px rgba(18, 38, 58, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .flip-face.back {
+      transform: rotateY(180deg);
+      border-color: var(--cw-red);
+      background: linear-gradient(180deg, #ffffff 0%, #fff6f6 100%);
+    }
+
+    .flip-face-word {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: clamp(2.5rem, 5.6vw, 4.4rem);
+      color: var(--cw-ink);
+      line-height: 1.15;
+    }
+
+    .flip-face img {
+      max-width: 82%;
+      max-height: 82%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.18));
+    }
+
+    .flip-tap-hint {
+      position: absolute;
+      bottom: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--cw-muted);
+      background: rgba(255, 249, 235, 0.92);
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(245, 159, 0, 0.5);
+    }
+
+    .sentence-stage-body {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 0;
+    }
+
+    .media-frame-sentence {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 740px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 4px solid rgba(245, 159, 0, 0.65);
+      background: #eef6ff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+
+    .media-frame-sentence img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #f5f9ff;
+    }
+
+    .sentence-text-box {
+      width: 100%;
+      max-width: 860px;
+      background: linear-gradient(180deg, #f3faf5 0%, #e1f5e8 100%);
+      border: 3px solid var(--cw-green);
+      border-radius: 20px;
+      padding: clamp(10px, 1.5vh, 16px) 22px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .sentence-words-line {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: clamp(1.4rem, 3vw, 2.4rem);
+      color: var(--cw-ink);
+      line-height: 1.3;
+    }
+
+    .read-word {
+      display: inline-block;
+      padding: 1px 4px;
+      border-radius: 8px;
+      transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
+    }
+
+    .read-word.speaking {
+      background: #ffd43b;
+      color: #961b1b;
+      transform: scale(1.07);
+    }
+
+    .sentence-hidden-placeholder {
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      font-weight: 700;
+      color: var(--cw-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .breakdown-drawer {
+      width: 100%;
+      max-width: 860px;
+      background: #fff9eb;
+      border: 2.5px solid var(--cw-gold);
+      border-radius: 16px;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 20px;
+      font-size: clamp(0.9rem, 1.35vw, 1.06rem);
+      flex-shrink: 0;
+    }
+
+    .breakdown-chip {
+      background: #fff;
+      border: 1.5px solid var(--cw-gold-dark);
+      border-radius: 12px;
+      padding: 4px 12px;
+    }
+
+    .breakdown-chip strong {
+      color: var(--cw-red);
+    }
+
+    .missing-asset-notice {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      color: var(--cw-red-dark);
+      background: #fff5f5;
+      border: 3px dashed var(--cw-red);
+      border-radius: 18px;
+      max-width: 90%;
+    }
+
+    .learning-bottom-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .audio-controls-group,
+    .nav-controls-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-audio {
+      background: linear-gradient(180deg, #ffd43b 0%, #f59f00 100%);
+      border: 3px solid #fff3bf;
+      color: var(--cw-ink);
+      min-height: 50px;
+      padding: 8px 18px;
+      font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+      box-shadow: 0 4px 0 var(--cw-gold-dark), 0 8px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-audio.is-speaking {
+      background: linear-gradient(180deg, #ff8787 0%, #fa5252 100%);
+      color: #fff;
+      border-color: #ffe066;
+    }
+
+    .btn-audio-secondary {
+      background: linear-gradient(180deg, #fffdf7 0%, #f3e4c3 100%);
+      border: 3px solid var(--cw-gold);
+      color: var(--cw-ink);
+      min-height: 50px;
+      padding: 8px 16px;
+      font-size: clamp(0.92rem, 1.45vw, 1.1rem);
+      box-shadow: 0 4px 0 var(--cw-gold-dark), 0 8px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-shuffle {
+      background: linear-gradient(180deg, #9775fa 0%, #6741d9 100%);
+      border: 3px solid var(--cw-gold-light);
+      color: #fff;
+      min-height: 52px;
+      padding: 8px 20px;
+      font-size: clamp(1rem, 1.6vw, 1.25rem);
+      box-shadow: 0 5px 0 #4c2889, 0 8px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-step {
+      min-width: clamp(120px, 16vw, 175px);
+      min-height: 52px;
+      font-size: clamp(1rem, 1.7vw, 1.3rem);
+      border: 3px solid var(--cw-gold-light);
+      color: #fff;
+      padding: 8px 18px;
+    }
+
+    .btn-prev {
+      background: linear-gradient(180deg, #4dabf7 0%, #1c7ed6 100%);
+      box-shadow: 0 5px 0 #1864ab, 0 8px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-next {
+      background: linear-gradient(180deg, #40c057 0%, var(--cw-green) 100%);
+      box-shadow: 0 5px 0 var(--cw-green-dark), 0 8px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    /* ==========================================================================
+       9B. VIEW 4B: SHOW ALL FLASHCARDS OVERVIEW BOARD
+       ========================================================================== */
+    .all-cards-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .all-cards-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(255, 250, 240, 0.96);
+      border: 3px solid var(--cw-gold);
+      border-radius: 20px;
+      padding: 8px 18px;
+      box-shadow: var(--shadow-soft);
+      flex-shrink: 0;
+    }
+
+    .all-cards-topbar span {
+      font-weight: 700;
+      font-size: clamp(1rem, 1.5vw, 1.25rem);
+      color: var(--cw-green-dark);
+    }
+
+    .btn-back-practice {
+      background: linear-gradient(180deg, #40c057 0%, var(--cw-green) 100%);
+      color: #fff;
+      border: 3px solid var(--cw-gold-light);
+      padding: 9px 22px;
+      font-size: clamp(0.98rem, 1.5vw, 1.18rem);
+      min-height: 46px;
+      box-shadow: 0 4px 0 var(--cw-green-dark);
+    }
+
+    .all-cards-grid {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: clamp(12px, 1.8vw, 20px);
+      overflow-y: auto;
+      padding: 4px;
+      align-content: stretch;
+    }
+
+    @media (min-width: 900px) {
+      .all-cards-grid.count-5,
+      .all-cards-grid.count-6 {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        overflow-y: hidden;
+      }
+      .all-cards-grid.count-8 {
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        overflow-y: hidden;
+      }
+    }
+
+    .overview-card {
+      background: linear-gradient(180deg, #ffffff 0%, var(--cw-cream) 100%);
+      border: 4px solid var(--cw-gold);
+      border-radius: 24px;
+      padding: clamp(10px, 1.5vh, 16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      min-height: 170px;
+    }
+
+    .overview-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      border-color: var(--cw-green);
+    }
+
+    .overview-card-img-wrap {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .overview-card-img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.16));
+    }
+
+    .overview-card-label {
+      width: 100%;
+      margin-top: 8px;
+      background: #e6fcf5;
+      border: 2px solid var(--cw-green);
+      border-radius: 14px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: clamp(1.15rem, 2vw, 1.6rem);
+      color: var(--cw-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       10. VIEW 5: GAMES SECTION (SKETCH LAYOUT: LEFT LOGOS + RIGHT LARGE PREVIEW)
+       ========================================================================== */
+    .games-stage-split {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: clamp(16px, 2.6vw, 34px);
+      padding: 4px 0;
+    }
+
+    /* Top Header Level Chips (integrated cleanly into top bar on Games view) */
+    .games-top-level-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 249, 235, 0.96);
+      border: 3px solid var(--cw-gold);
+      border-radius: 999px;
+      padding: 5px 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .games-top-level-bar span {
+      font-weight: 700;
+      color: var(--cw-ink);
+      font-size: clamp(0.88rem, 1.25vw, 1.05rem);
+      padding-right: 4px;
+    }
+
+    .level-chip {
+      border: 2.5px solid var(--cw-green);
+      background: #fff;
+      color: var(--cw-green-dark);
+      font-family: var(--font-body);
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: clamp(0.85rem, 1.2vw, 1rem);
+      transition: all 0.15s ease;
+    }
+
+    .level-chip.active {
+      background: var(--cw-green);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(30, 107, 58, 0.35);
+    }
+
+    /* Left Column: Frameless Glowing & Floating Game Logos Stack */
+    .games-logo-rail {
+      flex: 0 0 clamp(210px, 26vw, 340px);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: clamp(4px, 0.8vh, 10px);
+      padding: 4px 8px;
+    }
+
+    .game-logo-btn {
+      background: transparent;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      flex: 1 1 0;
+      min-height: 0;
+      transition: transform 0.25s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    .game-logo-item {
+      max-width: 92%;
+      max-height: clamp(64px, 12.2vh, 118px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px rgba(255, 224, 102, 0.78)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+      animation: logoFloatGlow 2.8s ease-in-out infinite alternate;
+      transition: transform 0.25s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.25s ease;
+      pointer-events: none;
+    }
+
+    .game-logo-btn:nth-child(2) .game-logo-item { animation-delay: 0.4s; }
+    .game-logo-btn:nth-child(3) .game-logo-item { animation-delay: 0.8s; }
+    .game-logo-btn:nth-child(4) .game-logo-item { animation-delay: 1.2s; }
+    .game-logo-btn:nth-child(5) .game-logo-item { animation-delay: 1.6s; }
+    .game-logo-btn:nth-child(6) .game-logo-item { animation-delay: 2.0s; }
+
+    @keyframes logoFloatGlow {
+      0% {
+        transform: translateY(0px) rotate(-1.5deg);
+        filter: drop-shadow(0 0 10px rgba(255, 224, 102, 0.65)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+      }
+      100% {
+        transform: translateY(-6px) rotate(1.5deg);
+        filter: drop-shadow(0 0 22px rgba(255, 236, 153, 1)) drop-shadow(0 0 34px rgba(255, 192, 7, 0.75));
+      }
+    }
+
+    /* Zoomed when hovered, tapped, clicked, or active */
+    .game-logo-btn:hover .game-logo-item,
+    .game-logo-btn:focus-visible .game-logo-item,
+    .game-logo-btn.active .game-logo-item {
+      transform: scale(1.22);
+      filter: drop-shadow(0 0 26px rgba(255, 243, 191, 1)) drop-shadow(0 0 42px rgba(255, 107, 107, 0.85));
+    }
+
+    .game-logo-btn.level-locked-logo .game-logo-item {
+      opacity: 0.68;
+    }
+
+    /* Right Side: Large Half-Screen+ Game Preview Panel */
+    .game-preview-stage {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      border-radius: 32px;
+      border: 6px solid var(--cw-gold);
+      background-color: #12263a;
+      background-size: cover;
+      background-position: center center;
+      box-shadow: 0 18px 42px rgba(10, 22, 40, 0.5);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(16px, 2.6vh, 28px) clamp(20px, 3vw, 40px);
+      text-align: center;
+      transition: background-image 0.3s ease;
+    }
+
+    .game-preview-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 24, 42, 0.36) 0%,
+        rgba(10, 24, 42, 0.18) 45%,
+        rgba(8, 18, 34, 0.76) 100%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .preview-top-badges {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .preview-mode-pill {
+      background: rgba(15, 34, 54, 0.9);
+      border: 2.5px solid var(--cw-gold-light);
+      color: var(--cw-gold-light);
+      font-weight: 700;
+      font-size: clamp(0.88rem, 1.25vw, 1.08rem);
+      padding: 6px 16px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .preview-center-logo {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .preview-center-logo img {
+      max-width: clamp(230px, 34vw, 440px);
+      max-height: clamp(130px, 28vh, 260px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.65));
+      animation: gentleFloat 3.2s ease-in-out infinite alternate;
+    }
+
+    .preview-bottom-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 780px;
+      background: linear-gradient(180deg, rgba(255, 253, 247, 0.96) 0%, rgba(255, 245, 224, 0.96) 100%);
+      border: 4px solid var(--cw-gold);
+      border-radius: 24px;
+      padding: clamp(12px, 1.8vh, 18px) clamp(18px, 2.5vw, 30px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .preview-bottom-card h3 {
+      font-family: var(--font-title);
+      font-size: clamp(1.35rem, 2.3vw, 1.95rem);
+      color: var(--cw-red);
+      line-height: 1.1;
+    }
+
+    .preview-bottom-card p {
+      font-size: clamp(0.95rem, 1.38vw, 1.18rem);
+      font-weight: 700;
+      color: var(--cw-ink);
+      line-height: 1.35;
+    }
+
+    .btn-preview-play {
+      min-width: clamp(220px, 26vw, 320px);
+      min-height: clamp(50px, 6.8vh, 62px);
+      background: linear-gradient(180deg, #40c057 0%, var(--cw-green) 100%);
+      border: 4px solid var(--cw-gold-light);
+      color: #fff;
+      font-family: var(--font-title);
+      font-size: clamp(1.25rem, 1.95vw, 1.65rem);
+      letter-spacing: 0.6px;
+      box-shadow: 0 6px 0 var(--cw-green-dark), 0 12px 24px rgba(0, 0, 0, 0.3);
+      text-shadow: 0 2px 0 var(--cw-green-dark);
+    }
+
+    .btn-preview-locked {
+      min-width: clamp(240px, 28vw, 350px);
+      min-height: clamp(50px, 6.8vh, 62px);
+      background: #e9ecef;
+      border: 3px solid #adb5bd;
+      color: #495057;
+      font-size: clamp(1rem, 1.45vw, 1.2rem);
+    }
+
+    /* ==========================================================================
+       11. VIEW 6: TEACHER SETTINGS (BGM REMOVED)
+       ========================================================================== */
+    .settings-panel {
+      width: 100%;
+      max-width: 640px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--cw-cream) 100%);
+      border: 6px solid var(--cw-gold);
+      border-radius: 32px;
+      padding: clamp(20px, 3vh, 34px);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #fff;
+      border: 3px solid rgba(245, 159, 0, 0.35);
+      border-radius: 20px;
+      padding: 14px 20px;
+    }
+
+    .setting-info h4 {
+      font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+      color: var(--cw-ink);
+    }
+
+    .setting-info p {
+      font-size: 0.9rem;
+      color: var(--cw-muted);
+    }
+
+    .toggle-btn {
+      min-width: 112px;
+      min-height: 48px;
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.on {
+      background: var(--cw-green);
+      color: #fff;
+      border-color: var(--cw-gold-light);
+      box-shadow: 0 4px 0 var(--cw-green-dark);
+    }
+
+    .toggle-btn.off {
+      background: #dee2e6;
+      color: #495057;
+      border-color: #adb5bd;
+      box-shadow: 0 4px 0 #868e96;
+    }
+
+    .settings-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+
+    .btn-reset {
+      background: linear-gradient(180deg, #ff8787 0%, #e03131 100%);
+      color: #fff;
+      border: 3px solid #ffc9c9;
+      padding: 12px 22px;
+      font-size: 1.05rem;
+      min-height: 52px;
+      box-shadow: 0 4px 0 #a61e1e;
+    }
+
+    .btn-return-menu {
+      background: linear-gradient(180deg, #40c057 0%, var(--cw-green) 100%);
+      color: #fff;
+      border: 3px solid var(--cw-gold-light);
+      padding: 12px 24px;
+      font-size: 1.05rem;
+      min-height: 52px;
+      box-shadow: 0 4px 0 var(--cw-green-dark);
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--cw-night);
+      color: #fff;
+      border: 3px solid var(--cw-gold-light);
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      z-index: 70;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.28s ease;
+      pointer-events: none;
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden-el {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       13. RESPONSIVE ADAPTATIONS
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .main-menu-stage {
+        grid-template-columns: 1fr;
+      }
+      .character-column,
+      .level-guide-mascot {
+        display: none;
+      }
+      .levels-grid {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .level-card {
+        flex-direction: row;
+        text-align: left;
+        gap: 16px;
+        padding: 12px 16px;
+      }
+      .level-thumb-box {
+        width: 170px;
+        height: 100px;
+        flex-shrink: 0;
+      }
+      .level-card-body {
+        flex: 1;
+      }
+      .games-stage-split {
+        flex-direction: column;
+      }
+      .games-logo-rail {
+        flex: 0 0 auto;
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .game-logo-item {
+        max-height: 64px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .learning-toolbar {
+        justify-content: center;
+      }
+      .learning-bottom-bar {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .top-bar-left, .top-bar-right {
+        min-width: auto;
+      }
+      .btn-nav span.label-text,
+      .btn-home span.label-text,
+      .emblem-mini {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <!-- Approved Main Menu Village Background -->
+    <div id="sceneBg" class="scene-bg" aria-hidden="true"></div>
+    <div class="scene-vignette" aria-hidden="true"></div>
+
+    <!-- Twinkling Christmas Lights -->
+    <div class="fairy-lights" aria-hidden="true">
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    </div>
+
+    <!-- Smooth Snowfall Canvas -->
+    <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+    <!-- Consistent Top Navigation Bar (Hidden on Main Menu) -->
+    <header id="topBar" class="top-bar hidden">
+      <div id="topBarLeft" class="top-bar-left">
+        <button id="btnBack" class="btn btn-nav" type="button" aria-label="Go Back">
+          <span>⬅️</span>
+          <span class="label-text">Back</span>
+        </button>
+      </div>
+
+      <div class="screen-header-badge">
+        <h2 id="headerTitle">LEARNING</h2>
+        <p id="headerSubtitle">Choose your level</p>
+      </div>
+
+      <!-- Games Screen Student Level Selector (Shown in Top Bar on Games Screen per Layout Sketch) -->
+      <div id="gamesTopLevelBar" class="games-top-level-bar hidden-el" role="group" aria-label="Select Level for Games">
+        <span>Student Level:</span>
+        <button class="level-chip active" data-game-level="1" type="button">Level 1</button>
+        <button class="level-chip" data-game-level="2" type="button">Level 2</button>
+        <button class="level-chip" data-game-level="3" type="button">Level 3</button>
+      </div>
+
+      <div class="top-bar-right">
+        <img class="emblem-mini" src="../01_MAIN_MENU/hub_branding_emblem.png" alt="" aria-hidden="true" />
+        <button id="btnMainMenuTop" class="btn btn-home" type="button" aria-label="Main Menu">
+          <span>🏠</span>
+          <span class="label-text">Main Menu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Views -->
+    <main class="views-wrapper">
+      <!-- ====================================================================
+           VIEW 1: MAIN MENU
+           ==================================================================== -->
+      <section id="view-main-menu" class="view active" aria-label="Main Menu">
+        <div class="main-menu-stage">
+          <div class="character-column">
+            <div class="character-pair">
+              <img
+                class="character-sprite character-float"
+                src="../02_CHARACTERS/char_santa_claus.png"
+                alt="Santa Claus"
+              />
+              <img
+                class="character-sprite companion character-float delay"
+                src="../02_CHARACTERS/char_penguin.png"
+                alt="Christmas Penguin"
+              />
+            </div>
+          </div>
+
+          <div class="menu-center">
+            <div class="logo-container">
+              <img
+                id="mainLogoImg"
+                class="main-logo-img logo-glow"
+                src="../01_MAIN_MENU/main_logo.png"
+                alt="Christmas Wonderland – English Adventure | Learn • Explore • Play | Made by: Teacher Mikee F.E.T"
+              />
+            </div>
+
+            <nav class="menu-buttons" aria-label="Main Menu Navigation">
+              <button id="navLearning" class="btn btn-menu-primary btn-learning" type="button">
+                <span>🎄</span>
+                <span>LEARNING</span>
+              </button>
+
+              <button id="navGames" class="btn btn-menu-primary btn-games" type="button">
+                <span>🎮</span>
+                <span>GAMES</span>
+              </button>
+
+              <button id="navInternational" class="btn btn-menu-primary btn-international" type="button">
+                <span>🌍</span>
+                <span>INTERNATIONAL CONNECTION</span>
+              </button>
+
+              <button id="navSettings" class="btn btn-settings" type="button">
+                <span>⚙️</span>
+                <span>TEACHER SETTINGS</span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="character-column">
+            <div class="character-pair">
+              <img
+                class="character-sprite companion-right character-float delay"
+                src="../02_CHARACTERS/char_christmas_elf.png"
+                alt="Christmas Elf"
+              />
+              <img
+                class="character-sprite character-float"
+                src="../02_CHARACTERS/char_reindeer.png"
+                alt="Christmas Reindeer"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 2: LEVEL SELECTION
+           ==================================================================== -->
+      <section id="view-level-select" class="view" aria-label="Level Selection">
+        <div id="levelsGrid" class="levels-grid"></div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 3: LEVEL ACTIVITY MENU (VOCABULARY / SENTENCES)
+           ==================================================================== -->
+      <section id="view-activity-menu" class="view" aria-label="Activity Selection">
+        <div class="activity-choice-wrapper">
+          <div class="level-guide-mascot">
+            <img
+              id="activityLevelMascot"
+              class="helper-mascot-float character-float"
+              src="../03_LEARNING_SECTION/characters/learn_char_elf_flashcards.png"
+              alt="Learning Guide"
+            />
+          </div>
+          <div id="activityChoiceGrid" class="activity-choice-grid"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 4: GUIDED LEARNING & PRACTICE INTERFACE (VOCAB & SENTENCES)
+           ==================================================================== -->
+      <section id="view-learning-activity" class="view" aria-label="Learning Activity">
+        <div class="learning-stage">
+          <!-- Context-Sensitive Classroom Toolbar -->
+          <div class="learning-toolbar">
+            <!-- Vocabulary Toolbar Controls -->
+            <div id="vocabToolbarLeft" class="toolbar-group">
+              <div class="segmented-pill" role="group" aria-label="Practice Mode">
+                <button id="btnModePresentation" class="seg-btn active" type="button">📖 Presentation</button>
+                <button id="btnModeFlip" class="seg-btn" type="button">🃏 Flip Cards</button>
+              </div>
+
+              <div class="segmented-pill" role="group" aria-label="Focus Mode">
+                <button id="btnFocusWord" class="seg-btn focus-active" type="button">🔤 WORD FOCUS</button>
+                <button id="btnFocusPicture" class="seg-btn" type="button">🖼️ PICTURE FOCUS</button>
+              </div>
+            </div>
+
+            <div id="vocabToolbarRight" class="toolbar-group">
+              <button id="btnShowAllCards" class="btn btn-show-all" type="button">
+                <span>🗂️</span>
+                <span>SHOW ALL FLASHCARDS</span>
+              </button>
+            </div>
+
+            <!-- Sentence Toolbar Controls (Levels 2 & 3) -->
+            <div id="sentenceToolbarLeft" class="toolbar-group hidden-el">
+              <button id="btnToggleSentenceText" class="btn btn-tool" type="button">
+                <span>👁️</span>
+                <span id="toggleSentenceTextLabel">Hide Sentence</span>
+              </button>
+
+              <button id="btnToggleBreakdown" class="btn btn-tool" type="button">
+                <span>💡</span>
+                <span id="toggleBreakdownLabel">Sentence Breakdown</span>
+              </button>
+            </div>
+
+            <div id="sentenceToolbarRight" class="toolbar-group hidden-el">
+              <div class="unique-counter-group">
+                <span id="uniquePresentedPill" class="unique-pill">0 / 6 presented</span>
+                <button id="btnResetSentenceCount" class="btn btn-mini-reset" type="button" title="Reset presented count">
+                  🔄 Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Central Classroom Card Stage -->
+          <div class="flashcard-board">
+            <div class="card-status-row">
+              <div id="learningProgress" class="progress-pill">1 / 5</div>
+              <div id="sentenceCompleteBanner" class="completion-banner hidden-el">
+                🌟 Great job! You've explored all the sentences!
+              </div>
+              <div id="itemViewedBadge" class="seen-badge">✓ Viewed</div>
+            </div>
+
+            <!-- VOCABULARY MODE 1: WORD / PICTURE PRESENTATION -->
+            <div id="vocabPresentationArea" class="vocab-presentation-area word-focus">
+              <div class="vocab-visual-box">
+                <img id="vocabPresImage" src="" alt="" />
+              </div>
+              <div class="vocab-word-box">
+                <div id="vocabPresWord" class="vocab-word-text">Santa Claus</div>
+              </div>
+            </div>
+
+            <!-- VOCABULARY MODE 2: INTERACTIVE 3D FLIP CARDS -->
+            <div id="vocabFlipArea" class="flip-card-scene hidden-el" role="button" tabindex="0" aria-label="Tap to flip flashcard">
+              <div id="flipCardInner" class="flip-card-inner">
+                <div id="flipFrontFace" class="flip-face front"></div>
+                <div id="flipBackFace" class="flip-face back"></div>
+              </div>
+            </div>
+
+            <!-- SENTENCE LEARNING STAGE (LEVELS 2 & 3) -->
+            <div id="sentenceStageArea" class="sentence-stage-body hidden-el">
+              <div class="media-frame-sentence">
+                <img id="sentenceImage" src="" alt="" />
+                <div id="missingAssetNotice" class="missing-asset-notice">
+                  <strong>Missing Image Asset</strong>
+                  <span id="missingAssetPath"></span>
+                </div>
+              </div>
+
+              <div class="sentence-text-box">
+                <div id="sentenceWordsContainer" class="sentence-words-line">This is Santa Claus.</div>
+                <div id="sentenceHiddenPlaceholder" class="sentence-hidden-placeholder hidden-el">
+                  🙈 Sentence hidden — look at the picture and say the sentence!
+                </div>
+              </div>
+
+              <div id="sentenceBreakdownDrawer" class="breakdown-drawer hidden-el"></div>
+            </div>
+          </div>
+
+          <!-- Audio & Classroom Navigation Footer -->
+          <div class="learning-bottom-bar">
+            <div class="audio-controls-group">
+              <button id="btnSpeakNormal" class="btn btn-audio" type="button">
+                <span>🔊</span>
+                <span id="speakNormalLabel">Listen</span>
+              </button>
+
+              <button id="btnSpeakSlow" class="btn btn-audio-secondary" type="button">
+                <span>🐢</span>
+                <span>Slow</span>
+              </button>
+
+              <button id="btnReplayAudio" class="btn btn-audio-secondary" type="button">
+                <span>🔁</span>
+                <span>Replay</span>
+              </button>
+            </div>
+
+            <div class="nav-controls-group">
+              <button id="btnPrevItem" class="btn btn-step btn-prev" type="button">
+                <span>◀</span>
+                <span>Previous</span>
+              </button>
+
+              <button id="btnShuffleItem" class="btn btn-shuffle" type="button">
+                <span>🔀</span>
+                <span>SHUFFLE</span>
+              </button>
+
+              <button id="btnNextItem" class="btn btn-step btn-next" type="button">
+                <span>Next</span>
+                <span>▶</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 4B: SHOW ALL FLASHCARDS OVERVIEW BOARD (VOCABULARY REFERENCE)
+           ==================================================================== -->
+      <section id="view-all-flashcards" class="view" aria-label="All Flashcards Overview">
+        <div class="all-cards-stage">
+          <div class="all-cards-topbar">
+            <span id="allCardsSummaryText">Level 1 Vocabulary Overview (5 Words) • Tap any card to hear pronunciation</span>
+            <button id="btnBackToPractice" class="btn btn-back-practice" type="button">
+              <span>⬅️</span>
+              <span>BACK TO PRACTICE</span>
+            </button>
+          </div>
+          <div id="allCardsGrid" class="all-cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 5: GAMES SECTION (LEFT GLOWING LOGOS + RIGHT LARGE PREVIEW)
+           ==================================================================== -->
+      <section id="view-games" class="view" aria-label="Games Section">
+        <div class="games-stage-split">
+          <!-- Left Side: Frameless Glowing & Moving Game Logos -->
+          <div id="gamesLogoRail" class="games-logo-rail" role="listbox" aria-label="Christmas Games List"></div>
+
+          <!-- Right Side: Half-Screen+ Game Preview, Description & Play Button -->
+          <div id="gamePreviewStage" class="game-preview-stage">
+            <div class="preview-top-badges">
+              <span id="previewModePill" class="preview-mode-pill">Vocabulary &amp; Sentences</span>
+              <span id="previewLevelPill" class="preview-mode-pill">Student Level 1</span>
+            </div>
+
+            <div class="preview-center-logo">
+              <img id="previewCenterLogoImg" src="" alt="Selected Game Logo" />
+            </div>
+
+            <div class="preview-bottom-card">
+              <h3 id="previewGameTitle">Santa's Mystery Box</h3>
+              <p id="previewGameDesc">Scan the mystery present box with Santa's X-ray scanner and choose the matching Christmas word or sentence!</p>
+              <button id="btnPreviewPlayGame" class="btn btn-preview-play" type="button">
+                ▶ Play Game
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 6: TEACHER SETTINGS (BGM REMOVED)
+           ==================================================================== -->
+      <section id="view-settings" class="view" aria-label="Teacher Settings">
+        <div class="settings-panel">
+          <div class="setting-row">
+            <div class="setting-info">
+              <h4>🔊 Sound Effects</h4>
+              <p>Button clicks and learning feedback chimes</p>
+            </div>
+            <button id="toggleSfx" class="toggle-btn on" type="button">ON</button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <h4>❄️ Snow & Animations</h4>
+              <p>Falling snow, twinkling lights, and floating motion</p>
+            </div>
+            <button id="toggleAnim" class="toggle-btn on" type="button">ON</button>
+          </div>
+
+          <div class="settings-actions">
+            <button id="btnResetProgress" class="btn btn-reset" type="button">
+              <span>🔄</span>
+              <span>Reset Learning Progress</span>
+            </button>
+
+            <button id="btnSettingsDone" class="btn btn-return-menu" type="button">
+              <span>🏠</span>
+              <span>Return to Main Menu</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Feedback Toast -->
+    <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    /**
+     * CHRISTMAS WONDERLAND – ENGLISH ADVENTURE (MAIN HUB CONTROLLER)
+     * Connects UI screens to window.ChristmasLearningData (06_SHARED_DATA/shared-data.js)
+     */
+    (function () {
+      "use strict";
+
+      const Data = window.ChristmasLearningData;
+      if (!Data) {
+        console.error("Critical Error: 06_SHARED_DATA/shared-data.js failed to load.");
+        return;
+      }
+
+      /* ----------------------------------------------------------------------
+         SIX INDIVIDUAL GAMES REGISTRY (WITH DESCRIPTIONS FOR RIGHT-SIDE PREVIEW)
+         ---------------------------------------------------------------------- */
+      const SIX_WONDERLAND_GAMES = [
+        {
+          id: "santas_mystery_box",
+          title: "Santa's Mystery Box",
+          modeLabel: "Vocabulary & Sentences",
+          description: "Use Santa's magical X-ray scanner to peek inside wrapped Christmas gifts and tap the matching word or sentence!",
+          logo: "../04_GAME_SECTION/game_logos/logo_game1_santas_mystery_box.png",
+          background: "../04_GAME_SECTION/game_backgrounds/bg_game1_santas_mystery_box.jpg",
+          file: "../04_GAME_SECTION/individual_games/game1_santas_mystery_box.html",
+          requiresSentences: false
+        },
+        {
+          id: "santas_christmas_hunt",
+          title: "Santa's Christmas Hunt",
+          modeLabel: "Vocabulary",
+          description: "Spot and tap all the hidden Christmas objects around Santa's cozy workshop before time runs out!",
+          logo: "../04_GAME_SECTION/game_logos/logo_game2_santas_christmas_hunt.png",
+          background: "../04_GAME_SECTION/game_backgrounds/bg_game2_santas_christmas_hunt.jpg",
+          file: "../04_GAME_SECTION/individual_games/game2_santas_christmas_hunt.html",
+          requiresSentences: false
+        },
+        {
+          id: "elfs_christmas_puzzle",
+          title: "Elf's Christmas Puzzle",
+          modeLabel: "Vocabulary",
+          description: "Help the Christmas Elf unjumble mixed-up puzzle tiles to reveal the picture and name the Christmas word!",
+          logo: "../04_GAME_SECTION/game_logos/logo_game3_elfs_christmas_puzzle.png",
+          background: "../04_GAME_SECTION/game_backgrounds/bg_game3_elfs_christmas_puzzle.jpg",
+          file: "../04_GAME_SECTION/individual_games/game3_elfs_christmas_puzzle.html",
+          requiresSentences: false
+        },
+        {
+          id: "santas_sentence_builder",
+          title: "Santa's Sentence Builder",
+          modeLabel: "Levels 2 & 3 • Sentences",
+          description: "Read and memorize the Christmas sentence in 10 seconds, then put the scrambled word blocks back in the right order!",
+          logo: "../04_GAME_SECTION/game_logos/logo_game4_santas_sentence_builder.png",
+          background: "../04_GAME_SECTION/game_backgrounds/bg_game4_santas_sentence_builder.jpg",
+          file: "../04_GAME_SECTION/individual_games/game4_santas_sentence_builder.html",
+          requiresSentences: true
+        },
+        {
+          id: "merry_story_match",
+          title: "Merry Story Match",
+          modeLabel: "Levels 2 & 3 • Sentences",
+          description: "Look closely at the festive Christmas story scene and match it with the correct sentence card!",
+          logo: "../04_GAME_SECTION/game_logos/logo_game5_merry_story_match.png",
+          background: "../04_GAME_SECTION/game_backgrounds/bg_game5_merry_story_match.jpg",
+          file: "../04_GAME_SECTION/individual_games/game5_merry_story_match.html",
+          requiresSentences: true
+        },
+        {
+          id: "who_is_the_secret_elf",
+          title: "Who is the Secret Elf?",
+          modeLabel: "Speaking Practice",
+          description: "Say the Christmas sentence or word to your classmates before the timer stops, then tap the stockings to reveal the Secret Elves!",
+          logo: "../04_GAME_SECTION/game_logos/logo_game6_who_is_the_secret_elf.png",
+          background: "../04_GAME_SECTION/game_backgrounds/bg_game6_who_is_the_secret_elf.jpg",
+          file: "../04_GAME_SECTION/individual_games/game6_who_is_the_secret_elf.html",
+          requiresSentences: false
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         LIGHTWEIGHT SENTENCE BREAKDOWN HELPER
+         ---------------------------------------------------------------------- */
+      const SENTENCE_BREAKDOWN_NOTES = {
+        l2_s1: {
+          keyWords: "This is = pointing out someone • Santa Claus = Christmas gift-giver",
+          structure: "Pattern: This is + [Person]."
+        },
+        l2_s2: {
+          keyWords: "Christmas tree = holiday evergreen tree • green = color",
+          structure: "Pattern: The [Noun] is + [Color]."
+        },
+        l2_s3: {
+          keyWords: "I see = using your eyes • star = bright shape on top of the tree",
+          structure: "Pattern: I see + a [Noun]."
+        },
+        l2_s4: {
+          keyWords: "I have = holding or owning • gift = wrapped present",
+          structure: "Pattern: I have + a [Noun]."
+        },
+        l2_s5: {
+          keyWords: "Look! = pay attention • reindeer = Santa's winter helper",
+          structure: "Pattern: Look! It's + a [Noun]."
+        },
+        l2_s6: {
+          keyWords: "Amy = girl's name • building = making • snowman = snow figure",
+          structure: "Pattern: [Name] is + [Action -ing] + a [Noun]."
+        },
+        l3_s1: {
+          keyWords: "has = owns or wears • big red hat = size + color + clothing",
+          structure: "Pattern: Santa has + a [Size] [Color] [Noun]."
+        },
+        l3_s2: {
+          keyWords: "want = wish for • new toy = plaything • for Christmas = holiday time",
+          structure: "Pattern: I want + a [Adjective] [Noun] + for Christmas."
+        },
+        l3_s3: {
+          keyWords: "green and big = two describing words (color + size)",
+          structure: "Pattern: The [Noun] is + [Adjective] and [Adjective]."
+        },
+        l3_s4: {
+          keyWords: "can see = able to spot • three stars = plural number (3 + -s)",
+          structure: "Pattern: I can see + [Number] [Plural Noun]."
+        },
+        l3_s5: {
+          keyWords: "reindeer = magical sleigh animal • can fly = able to travel in the sky",
+          structure: "Pattern: The [Noun] + can [Action Verb]."
+        },
+        l3_s6: {
+          keyWords: "puts = places inside • gift = present • in the stocking = Christmas sock",
+          structure: "Pattern: Santa puts + a [Noun] + in the [Place]."
+        },
+        l3_s7: {
+          keyWords: "eat = taste food • sweet = sugary flavor • candy cane = striped treat",
+          structure: "Pattern: I eat + a [Adjective] [Noun]."
+        },
+        l3_s8: {
+          keyWords: "snowman = snow character • black hat = color + top hat",
+          structure: "Pattern: The [Noun] has + a [Color] [Noun]."
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         APPLICATION STATE
+         ---------------------------------------------------------------------- */
+      const state = {
+        currentView: "main-menu",
+        selectedLevelId: 1,
+        selectedCategory: "vocabulary",
+        currentIndex: 0,
+        items: [],
+        vocabPracticeMode: "presentation",
+        vocabFocusMode: "word",
+        isCardFlipped: false,
+        isSentenceTextHidden: false,
+        showSentenceBreakdown: false,
+        lastSpeechText: "",
+        lastSpeechRate: 0.95,
+        gameLevelId: 1,
+        selectedGameIndex: 0,
+        settings: Data.getSettings(),
+        progress: loadProgress()
+      };
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(Data.storageKeys.progress);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return {
+            viewed: parsed.viewed || {},
+            uniqueSentences: parsed.uniqueSentences || {}
+          };
+        } catch (e) {
+          return { viewed: {}, uniqueSentences: {} };
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(Data.storageKeys.progress, JSON.stringify(state.progress));
+        } catch (e) {}
+      }
+
+      function markItemViewed(levelId, category, itemId) {
+        const key = "L" + levelId + "_" + category;
+        if (!state.progress.viewed[key]) {
+          state.progress.viewed[key] = [];
+        }
+        if (state.progress.viewed[key].indexOf(itemId) === -1) {
+          state.progress.viewed[key].push(itemId);
+        }
+
+        if (category === "sentence") {
+          const sKey = "L" + levelId;
+          if (!state.progress.uniqueSentences[sKey]) {
+            state.progress.uniqueSentences[sKey] = [];
+          }
+          if (state.progress.uniqueSentences[sKey].indexOf(itemId) === -1) {
+            state.progress.uniqueSentences[sKey].push(itemId);
+          }
+        }
+        saveProgress();
+      }
+
+      function isItemViewed(levelId, category, itemId) {
+        const key = "L" + levelId + "_" + category;
+        return Array.isArray(state.progress.viewed[key]) && state.progress.viewed[key].indexOf(itemId) !== -1;
+      }
+
+      function getUniqueSentenceIds(levelId) {
+        const sKey = "L" + levelId;
+        return Array.isArray(state.progress.uniqueSentences[sKey]) ? state.progress.uniqueSentences[sKey] : [];
+      }
+
+      function resetUniqueSentencesForLevel(levelId) {
+        const sKey = "L" + levelId;
+        state.progress.uniqueSentences[sKey] = [];
+        state.progress.viewed["L" + levelId + "_sentence"] = [];
+        saveProgress();
+      }
+
+      /* ----------------------------------------------------------------------
+         TEXT-TO-SPEECH PRONUNCIATION & READ-ALONG ENGINE
+         ---------------------------------------------------------------------- */
+      let preferredVoice = null;
+      let isSpeakingNow = false;
+      let fallbackHighlightTimer = null;
+
+      function selectEnglishVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || !voices.length) return null;
+
+        preferredVoice =
+          voices.find(function (v) { return v.lang === "en-US" && /Natural|Google|Samantha|Jenny|Aria|Zira/i.test(v.name); }) ||
+          voices.find(function (v) { return v.lang === "en-US"; }) ||
+          voices.find(function (v) { return /^en(-|_)/i.test(v.lang); }) ||
+          voices[0];
+        return preferredVoice;
+      }
+
+      if ("speechSynthesis" in window) {
+        selectEnglishVoice();
+        window.speechSynthesis.onvoiceschanged = selectEnglishVoice;
+      }
+
+      function stopSpeech() {
+        clearInterval(fallbackHighlightTimer);
+        fallbackHighlightTimer = null;
+        isSpeakingNow = false;
+        updateAudioButtonVisuals(false);
+        clearWordHighlights();
+        if ("speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (e) {}
+        }
+      }
+
+      function updateAudioButtonVisuals(speaking) {
+        const btnNormal = document.getElementById("btnSpeakNormal");
+        const labelNormal = document.getElementById("speakNormalLabel");
+        if (!btnNormal || !labelNormal) return;
+        if (speaking) {
+          btnNormal.classList.add("is-speaking");
+          labelNormal.textContent = "Speaking...";
+        } else {
+          btnNormal.classList.remove("is-speaking");
+          labelNormal.textContent = "Listen";
+        }
+      }
+
+      function clearWordHighlights() {
+        document.querySelectorAll(".read-word.speaking").forEach(function (el) {
+          el.classList.remove("speaking");
+        });
+      }
+
+      function highlightWordAtCharIndex(charIndex) {
+        const spans = document.querySelectorAll("#sentenceWordsContainer .read-word");
+        if (!spans.length) return;
+        let activeSpan = null;
+        spans.forEach(function (span) {
+          const start = Number(span.getAttribute("data-start"));
+          const end = Number(span.getAttribute("data-end"));
+          if (charIndex >= start && charIndex <= end) {
+            activeSpan = span;
+          }
+        });
+        if (activeSpan) {
+          clearWordHighlights();
+          activeSpan.classList.add("speaking");
+        }
+      }
+
+      function speakLearningText(text, rate) {
+        if (!text) return;
+        stopSpeech();
+
+        state.lastSpeechText = text;
+        state.lastSpeechRate = rate || 0.95;
+
+        if (!("speechSynthesis" in window)) {
+          showToast("Pronunciation audio is not supported in this browser.");
+          return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        const voice = preferredVoice || selectEnglishVoice();
+        if (voice) utterance.voice = voice;
+        utterance.lang = "en-US";
+        utterance.rate = state.lastSpeechRate;
+        utterance.pitch = 1.04;
+
+        let boundaryTriggered = false;
+
+        utterance.onstart = function () {
+          isSpeakingNow = true;
+          updateAudioButtonVisuals(true);
+
+          if (state.selectedCategory === "sentence" && !state.isSentenceTextHidden) {
+            const spans = Array.from(document.querySelectorAll("#sentenceWordsContainer .read-word"));
+            if (spans.length > 0) {
+              let idx = 0;
+              spans[0].classList.add("speaking");
+              const stepMs = Math.max(240, Math.round(360 / state.lastSpeechRate));
+              fallbackHighlightTimer = setInterval(function () {
+                if (boundaryTriggered || !isSpeakingNow) {
+                  clearInterval(fallbackHighlightTimer);
+                  return;
+                }
+                idx++;
+                if (idx < spans.length) {
+                  clearWordHighlights();
+                  spans[idx].classList.add("speaking");
+                } else {
+                  clearInterval(fallbackHighlightTimer);
+                }
+              }, stepMs);
+            }
+          }
+        };
+
+        utterance.onboundary = function (event) {
+          if (event.name === "word" && state.selectedCategory === "sentence" && !state.isSentenceTextHidden) {
+            boundaryTriggered = true;
+            clearInterval(fallbackHighlightTimer);
+            highlightWordAtCharIndex(event.charIndex);
+          }
+        };
+
+        utterance.onend = function () {
+          clearInterval(fallbackHighlightTimer);
+          isSpeakingNow = false;
+          updateAudioButtonVisuals(false);
+          clearWordHighlights();
+        };
+
+        utterance.onerror = function () {
+          clearInterval(fallbackHighlightTimer);
+          isSpeakingNow = false;
+          updateAudioButtonVisuals(false);
+          clearWordHighlights();
+        };
+
+        window.speechSynthesis.speak(utterance);
+      }
+
+      /* ----------------------------------------------------------------------
+         WEB AUDIO SYNTHESIZER (SOUND EFFECTS ONLY – BGM REMOVED)
+         ---------------------------------------------------------------------- */
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+      }
+
+      function playClickSfx(pitch) {
+        if (!state.settings.sfx) return;
+        ensureAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(pitch || 587.33, now);
+        osc.frequency.exponentialRampToValueAtTime((pitch || 587.33) * 1.25, now + 0.09);
+
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+
+      /* ----------------------------------------------------------------------
+         VIEW ROUTING & HEADER MANAGEMENT
+         ---------------------------------------------------------------------- */
+      const appShell = document.getElementById("appShell");
+      const topBar = document.getElementById("topBar");
+      const topBarLeft = document.getElementById("topBarLeft");
+      const gamesTopLevelBar = document.getElementById("gamesTopLevelBar");
+      const headerTitle = document.getElementById("headerTitle");
+      const headerSubtitle = document.getElementById("headerSubtitle");
+
+      function showView(viewName) {
+        stopSpeech();
+        state.currentView = viewName;
+
+        document.querySelectorAll(".view").forEach(function (el) {
+          el.classList.remove("active");
+        });
+
+        const target = document.getElementById("view-" + viewName);
+        if (target) target.classList.add("active");
+
+        if (viewName === "main-menu") {
+          topBar.classList.add("hidden");
+          appShell.classList.remove("inner-screen");
+        } else {
+          topBar.classList.remove("hidden");
+          appShell.classList.add("inner-screen");
+        }
+
+        // Hide Back button on Game Section Main Screen (only Main Menu button on right, matching layout sketch)
+        const isGamesScreen = viewName === "games";
+        topBarLeft.classList.toggle("hidden-el", isGamesScreen);
+        gamesTopLevelBar.classList.toggle("hidden-el", !isGamesScreen);
+
+        if (viewName === "level-select") {
+          headerTitle.textContent = "LEARNING ADVENTURE";
+          headerSubtitle.textContent = "Select Your Grade Level";
+          renderLevelCards();
+        } else if (viewName === "activity-menu") {
+          const lvl = Data.getLevelById(state.selectedLevelId);
+          headerTitle.textContent = lvl.title;
+          headerSubtitle.textContent = lvl.grades + " • Choose an Activity";
+          document.getElementById("activityLevelMascot").src = lvl.helperCharacter;
+          renderActivityChoiceCards();
+        } else if (viewName === "learning-activity") {
+          const lvl = Data.getLevelById(state.selectedLevelId);
+          const modeLabel = state.selectedCategory === "vocabulary" ? "Vocabulary Practice" : "Sentence Learning";
+          headerTitle.textContent = modeLabel;
+          headerSubtitle.textContent = lvl.title + " (" + lvl.grades + ")";
+          renderLearningStage();
+        } else if (viewName === "all-flashcards") {
+          const lvl = Data.getLevelById(state.selectedLevelId);
+          headerTitle.textContent = "ALL VOCABULARY FLASHCARDS";
+          headerSubtitle.textContent = lvl.title + " (" + lvl.grades + ")";
+          renderAllFlashcardsGrid();
+        } else if (viewName === "games") {
+          headerTitle.textContent = "CHRISTMAS GAMES";
+          headerSubtitle.textContent = "Select a student level & tap a logo";
+          renderGamesStage();
+        } else if (viewName === "settings") {
+          headerTitle.textContent = "TEACHER SETTINGS";
+          headerSubtitle.textContent = "Classroom Audio, Visuals & Progress";
+          syncSettingsUI();
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         LEVEL CARDS RENDERER
+         ---------------------------------------------------------------------- */
+      function renderLevelCards() {
+        const container = document.getElementById("levelsGrid");
+        container.innerHTML = "";
+
+        Data.levels.forEach(function (level) {
+          const card = document.createElement("article");
+          card.className = "level-card";
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+
+          card.innerHTML =
+            '<div class="level-thumb-box">' +
+              '<img src="' + level.thumbnail + '" alt="' + level.title + '" />' +
+            "</div>" +
+            '<div class="level-card-body">' +
+              '<span class="level-grade-pill">' + level.grades + "</span>" +
+              "<h3>" + level.title + "</h3>" +
+              "<p>" + level.description + "</p>" +
+              '<button class="btn btn-start-level" type="button">Enter ' + level.shortTitle + "</button>" +
+            "</div>";
+
+          card.addEventListener("click", function () {
+            playClickSfx(659.25);
+            state.selectedLevelId = level.id;
+            showView("activity-menu");
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         ACTIVITY MENU RENDERER
+         ---------------------------------------------------------------------- */
+      function renderActivityChoiceCards() {
+        const container = document.getElementById("activityChoiceGrid");
+        container.innerHTML = "";
+
+        const level = Data.getLevelById(state.selectedLevelId);
+        const vocabList = Data.getVocabularyByLevel(level.id);
+        const sentenceList = Data.getSentencesByLevel(level.id);
+
+        const vocabCard = document.createElement("article");
+        vocabCard.className = "activity-card";
+        vocabCard.innerHTML =
+          '<img class="activity-icon-img" src="' + Data.assets.learningCharacters.snowmanCard + '" alt="Vocabulary Learning" />' +
+          "<h3>Vocabulary Learning</h3>" +
+          "<p>Practice Christmas words with Word Focus, Picture Focus, and Flip Cards.</p>" +
+          '<span class="activity-count-badge">' + vocabList.length + " Words</span>";
+
+        vocabCard.addEventListener("click", function () {
+          playClickSfx(783.99);
+          startLearningActivity("vocabulary");
+        });
+        container.appendChild(vocabCard);
+
+        if (level.hasSentences && sentenceList.length > 0) {
+          const sentenceCard = document.createElement("article");
+          sentenceCard.className = "activity-card";
+          sentenceCard.innerHTML =
+            '<img class="activity-icon-img" src="' + Data.assets.learningCharacters.gingerbreadBook + '" alt="Sentence Learning" />' +
+            "<h3>Sentence Learning</h3>" +
+            "<p>Read complete Christmas sentences with full scenes and Read-Along audio.</p>" +
+            '<span class="activity-count-badge">' + sentenceList.length + " Sentences</span>";
+
+          sentenceCard.addEventListener("click", function () {
+            playClickSfx(783.99);
+            startLearningActivity("sentence");
+          });
+          container.appendChild(sentenceCard);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         GUIDED LEARNING & PRACTICE INTERFACE (VOCABULARY & SENTENCES)
+         ---------------------------------------------------------------------- */
+      function startLearningActivity(category) {
+        state.selectedCategory = category;
+        state.currentIndex = 0;
+        state.isCardFlipped = false;
+        state.isSentenceTextHidden = false;
+        state.showSentenceBreakdown = false;
+
+        if (category === "vocabulary") {
+          state.items = Data.getVocabularyByLevel(state.selectedLevelId);
+        } else {
+          state.items = Data.getSentencesByLevel(state.selectedLevelId);
+        }
+
+        showView("learning-activity");
+      }
+
+      function shuffleCurrentItem() {
+        const total = state.items.length;
+        if (total <= 1) return;
+
+        let nextIdx = state.currentIndex;
+        let guard = 0;
+        while (nextIdx === state.currentIndex && guard < 20) {
+          nextIdx = Math.floor(Math.random() * total);
+          guard++;
+        }
+        state.currentIndex = nextIdx;
+        state.isCardFlipped = false;
+        stopSpeech();
+        renderLearningStage();
+      }
+
+      function renderLearningStage() {
+        const total = state.items.length;
+        if (total === 0) return;
+
+        const item = state.items[state.currentIndex];
+        const isVocab = state.selectedCategory === "vocabulary";
+
+        document.getElementById("vocabToolbarLeft").classList.toggle("hidden-el", !isVocab);
+        document.getElementById("vocabToolbarRight").classList.toggle("hidden-el", !isVocab);
+        document.getElementById("sentenceToolbarLeft").classList.toggle("hidden-el", isVocab);
+        document.getElementById("sentenceToolbarRight").classList.toggle("hidden-el", isVocab);
+
+        document.getElementById("vocabPresentationArea").classList.toggle("hidden-el", !isVocab || state.vocabPracticeMode !== "presentation");
+        document.getElementById("vocabFlipArea").classList.toggle("hidden-el", !isVocab || state.vocabPracticeMode !== "flip");
+        document.getElementById("sentenceStageArea").classList.toggle("hidden-el", isVocab);
+
+        document.getElementById("learningProgress").textContent = (state.currentIndex + 1) + " / " + total;
+
+        const alreadyViewed = isItemViewed(state.selectedLevelId, state.selectedCategory, item.id);
+        markItemViewed(state.selectedLevelId, state.selectedCategory, item.id);
+
+        const viewedBadge = document.getElementById("itemViewedBadge");
+        viewedBadge.textContent = alreadyViewed ? "✓ Reviewed" : "✨ New Item";
+
+        document.getElementById("btnPrevItem").disabled = state.currentIndex === 0;
+        document.getElementById("btnNextItem").disabled = state.currentIndex === total - 1;
+        document.getElementById("btnShuffleItem").disabled = total <= 1;
+
+        if (isVocab) {
+          document.getElementById("sentenceCompleteBanner").classList.add("hidden-el");
+          renderVocabularyItem(item);
+        } else {
+          renderSentenceItem(item, total);
+        }
+      }
+
+      function renderVocabularyItem(item) {
+        document.getElementById("btnModePresentation").classList.toggle("active", state.vocabPracticeMode === "presentation");
+        document.getElementById("btnModeFlip").classList.toggle("active", state.vocabPracticeMode === "flip");
+        document.getElementById("btnFocusWord").classList.toggle("focus-active", state.vocabFocusMode === "word");
+        document.getElementById("btnFocusPicture").classList.toggle("focus-active", state.vocabFocusMode === "picture");
+
+        state.lastSpeechText = item.word;
+
+        if (state.vocabPracticeMode === "presentation") {
+          const presArea = document.getElementById("vocabPresentationArea");
+          presArea.classList.remove("word-focus", "picture-focus");
+          presArea.classList.add(state.vocabFocusMode === "word" ? "word-focus" : "picture-focus");
+
+          const imgEl = document.getElementById("vocabPresImage");
+          imgEl.src = item.image;
+          imgEl.alt = item.word;
+          document.getElementById("vocabPresWord").textContent = item.word;
+        } else {
+          const inner = document.getElementById("flipCardInner");
+          const frontFace = document.getElementById("flipFrontFace");
+          const backFace = document.getElementById("flipBackFace");
+
+          inner.classList.toggle("is-flipped", state.isCardFlipped);
+
+          if (state.vocabFocusMode === "word") {
+            frontFace.innerHTML =
+              '<div class="flip-face-word">' + escapeHtml(item.word) + "</div>" +
+              '<div class="flip-tap-hint">Tap card to see picture 🔄</div>';
+            backFace.innerHTML =
+              '<img src="' + item.image + '" alt="' + escapeHtml(item.word) + '" />' +
+              '<div class="flip-tap-hint">Tap card to see word 🔄</div>';
+          } else {
+            frontFace.innerHTML =
+              '<img src="' + item.image + '" alt="' + escapeHtml(item.word) + '" />' +
+              '<div class="flip-tap-hint">Tap card to see word 🔄</div>';
+            backFace.innerHTML =
+              '<div class="flip-face-word">' + escapeHtml(item.word) + "</div>" +
+              '<div class="flip-tap-hint">Tap card to see picture 🔄</div>';
+          }
+        }
+      }
+
+      function renderSentenceItem(item, total) {
+        state.lastSpeechText = item.sentence;
+
+        const uniqueIds = getUniqueSentenceIds(state.selectedLevelId);
+        const presentedCount = uniqueIds.length;
+        const uniquePill = document.getElementById("uniquePresentedPill");
+        uniquePill.textContent = presentedCount + " / " + total + " presented";
+        uniquePill.classList.toggle("completed", presentedCount >= total);
+
+        const completeBanner = document.getElementById("sentenceCompleteBanner");
+        completeBanner.classList.toggle("hidden-el", presentedCount < total);
+
+        const imgEl = document.getElementById("sentenceImage");
+        const missingNotice = document.getElementById("missingAssetNotice");
+        const missingPath = document.getElementById("missingAssetPath");
+
+        missingNotice.style.display = "none";
+        imgEl.style.display = "block";
+        imgEl.alt = item.sentence;
+        imgEl.onerror = function () {
+          imgEl.style.display = "none";
+          missingPath.textContent = item.image;
+          missingNotice.style.display = "flex";
+        };
+        imgEl.src = item.image;
+
+        const toggleTextBtn = document.getElementById("btnToggleSentenceText");
+        const toggleTextLabel = document.getElementById("toggleSentenceTextLabel");
+        const wordsContainer = document.getElementById("sentenceWordsContainer");
+        const hiddenPlaceholder = document.getElementById("sentenceHiddenPlaceholder");
+
+        toggleTextBtn.classList.toggle("active-state", state.isSentenceTextHidden);
+        toggleTextLabel.textContent = state.isSentenceTextHidden ? "Show Sentence" : "Hide Sentence";
+
+        wordsContainer.classList.toggle("hidden-el", state.isSentenceTextHidden);
+        hiddenPlaceholder.classList.toggle("hidden-el", !state.isSentenceTextHidden);
+
+        wordsContainer.innerHTML = buildReadAlongSpans(item.sentence);
+
+        const breakdownBtn = document.getElementById("btnToggleBreakdown");
+        const breakdownDrawer = document.getElementById("sentenceBreakdownDrawer");
+        breakdownBtn.classList.toggle("active-state", state.showSentenceBreakdown);
+        breakdownDrawer.classList.toggle("hidden-el", !state.showSentenceBreakdown);
+
+        const note = SENTENCE_BREAKDOWN_NOTES[item.id];
+        if (note) {
+          breakdownDrawer.innerHTML =
+            '<div class="breakdown-chip"><strong>Key Words:</strong> ' + escapeHtml(note.keyWords) + "</div>" +
+            '<div class="breakdown-chip"><strong>Structure:</strong> ' + escapeHtml(note.structure) + "</div>";
+        } else {
+          breakdownDrawer.innerHTML =
+            '<div class="breakdown-chip"><strong>Sentence:</strong> ' + escapeHtml(item.sentence) + "</div>";
+        }
+      }
+
+      function buildReadAlongSpans(sentence) {
+        const tokens = sentence.split(/(\s+)/);
+        let cursor = 0;
+        return tokens
+          .map(function (tok) {
+            const start = cursor;
+            const end = cursor + tok.length;
+            cursor = end;
+            if (/^\s+$/.test(tok)) return tok;
+            return '<span class="read-word" data-start="' + start + '" data-end="' + end + '">' + escapeHtml(tok) + "</span>";
+          })
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* ----------------------------------------------------------------------
+         SHOW ALL FLASHCARDS OVERVIEW BOARD
+         ---------------------------------------------------------------------- */
+      function renderAllFlashcardsGrid() {
+        const level = Data.getLevelById(state.selectedLevelId);
+        const vocabList = Data.getVocabularyByLevel(level.id);
+        const grid = document.getElementById("allCardsGrid");
+        const summary = document.getElementById("allCardsSummaryText");
+
+        summary.textContent = level.shortTitle + " (" + level.grades + ") • All " + vocabList.length + " Vocabulary Words • Tap any card to hear it";
+        grid.className = "all-cards-grid count-" + vocabList.length;
+        grid.innerHTML = "";
+
+        vocabList.forEach(function (item) {
+          const card = document.createElement("article");
+          card.className = "overview-card";
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+          card.innerHTML =
+            '<div class="overview-card-img-wrap">' +
+              '<img src="' + item.image + '" alt="' + escapeHtml(item.word) + '" />' +
+            "</div>" +
+            '<div class="overview-card-label">' +
+              "<span>🔊</span>" +
+              "<span>" + escapeHtml(item.word) + "</span>" +
+            "</div>";
+
+          card.addEventListener("click", function () {
+            speakLearningText(item.word, 0.95);
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         GAMES SECTION RENDERER (LEFT FRAMELESS LOGOS + RIGHT PREVIEW PANEL)
+         ---------------------------------------------------------------------- */
+      function selectGamePreview(index) {
+        state.selectedGameIndex = index;
+        const game = SIX_WONDERLAND_GAMES[index] || SIX_WONDERLAND_GAMES[0];
+        const currentLevel = Data.getLevelById(state.gameLevelId);
+        const levelHasSentences = Boolean(currentLevel && currentLevel.hasSentences);
+        const isLevelCompatible = !game.requiresSentences || levelHasSentences;
+
+        // Highlight active logo on the left rail
+        document.querySelectorAll("#gamesLogoRail .game-logo-btn").forEach(function (btn, idx) {
+          btn.classList.toggle("active", idx === index);
+        });
+
+        // Update Right-Side Half-Screen+ Preview Panel
+        const previewStage = document.getElementById("gamePreviewStage");
+        previewStage.style.backgroundImage = "url('" + game.background + "')";
+
+        document.getElementById("previewModePill").textContent = game.modeLabel;
+        document.getElementById("previewLevelPill").textContent = "Student Level " + state.gameLevelId;
+
+        const centerLogo = document.getElementById("previewCenterLogoImg");
+        centerLogo.src = game.logo;
+        centerLogo.alt = game.title;
+
+        document.getElementById("previewGameTitle").textContent = game.title;
+        document.getElementById("previewGameDesc").textContent = game.description;
+
+        const playBtn = document.getElementById("btnPreviewPlayGame");
+        if (isLevelCompatible) {
+          playBtn.disabled = false;
+          playBtn.className = "btn btn-preview-play";
+          playBtn.textContent = "▶ Play Game";
+          playBtn.onclick = function () {
+            playClickSfx(880);
+            const launchUrl = Data.buildGameLaunchUrl(game.file, state.gameLevelId);
+            window.location.href = launchUrl;
+          };
+        } else {
+          playBtn.disabled = true;
+          playBtn.className = "btn btn-preview-locked";
+          playBtn.textContent = "🔒 Select Level 2 or Level 3 Above";
+          playBtn.onclick = null;
+        }
+      }
+
+      function renderGamesStage() {
+        const rail = document.getElementById("gamesLogoRail");
+        rail.innerHTML = "";
+
+        const currentLevel = Data.getLevelById(state.gameLevelId);
+        const levelHasSentences = Boolean(currentLevel && currentLevel.hasSentences);
+
+        SIX_WONDERLAND_GAMES.forEach(function (game, idx) {
+          const isLevelCompatible = !game.requiresSentences || levelHasSentences;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "game-logo-btn" +
+            (idx === state.selectedGameIndex ? " active" : "") +
+            (isLevelCompatible ? "" : " level-locked-logo");
+          btn.setAttribute("aria-label", game.title);
+
+          btn.innerHTML =
+            '<img class="game-logo-item" src="' + game.logo + '" alt="' + escapeHtml(game.title) + '" />';
+
+          // Hover, tap, or click immediately updates the right-side preview
+          btn.addEventListener("mouseenter", function () {
+            if (state.selectedGameIndex !== idx) {
+              selectGamePreview(idx);
+            }
+          });
+
+          btn.addEventListener("click", function () {
+            playClickSfx(740);
+            selectGamePreview(idx);
+          });
+
+          rail.appendChild(btn);
+        });
+
+        selectGamePreview(state.selectedGameIndex);
+      }
+
+      /* ----------------------------------------------------------------------
+         TEACHER SETTINGS CONTROLS (BGM REMOVED)
+         ---------------------------------------------------------------------- */
+      function syncSettingsUI() {
+        const toggleSfx = document.getElementById("toggleSfx");
+        const toggleAnim = document.getElementById("toggleAnim");
+
+        toggleSfx.textContent = state.settings.sfx ? "ON" : "OFF";
+        toggleSfx.className = "toggle-btn " + (state.settings.sfx ? "on" : "off");
+
+        toggleAnim.textContent = state.settings.animations ? "ON" : "OFF";
+        toggleAnim.className = "toggle-btn " + (state.settings.animations ? "on" : "off");
+
+        document.body.classList.toggle("animations-off", !state.settings.animations);
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toastBanner");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2400);
+      }
+
+      /* ----------------------------------------------------------------------
+         INTERNATIONAL CONNECTION DIRECT NAVIGATION (SAME WINDOW)
+         ---------------------------------------------------------------------- */
+      function openInternationalWindow() {
+        window.location.href = "../09_INTERNATIONAL CONNECTION/international.html";
+      }
+
+      /* ----------------------------------------------------------------------
+         EVENT LISTENERS & NAVIGATION WIRING
+         ---------------------------------------------------------------------- */
+      document.getElementById("navLearning").addEventListener("click", function () {
+        ensureAudio();
+        playClickSfx(659.25);
+        showView("level-select");
+      });
+
+      document.getElementById("navGames").addEventListener("click", function () {
+        ensureAudio();
+        playClickSfx(659.25);
+        showView("games");
+      });
+
+      document.getElementById("navInternational").addEventListener("click", function () {
+        ensureAudio();
+        playClickSfx(783.99);
+        openInternationalWindow();
+      });
+
+      document.getElementById("navSettings").addEventListener("click", function () {
+        ensureAudio();
+        playClickSfx(523.25);
+        showView("settings");
+      });
+
+      document.getElementById("btnMainMenuTop").addEventListener("click", function () {
+        playClickSfx(523.25);
+        showView("main-menu");
+      });
+
+      document.getElementById("btnBack").addEventListener("click", function () {
+        playClickSfx(493.88);
+        if (state.currentView === "all-flashcards") {
+          showView("learning-activity");
+        } else if (state.currentView === "learning-activity") {
+          showView("activity-menu");
+        } else if (state.currentView === "activity-menu") {
+          showView("level-select");
+        } else {
+          showView("main-menu");
+        }
+      });
+
+      // Vocabulary Mode & Focus Controls
+      document.getElementById("btnModePresentation").addEventListener("click", function () {
+        playClickSfx(659.25);
+        state.vocabPracticeMode = "presentation";
+        state.isCardFlipped = false;
+        renderLearningStage();
+      });
+
+      document.getElementById("btnModeFlip").addEventListener("click", function () {
+        playClickSfx(659.25);
+        state.vocabPracticeMode = "flip";
+        state.isCardFlipped = false;
+        renderLearningStage();
+      });
+
+      document.getElementById("btnFocusWord").addEventListener("click", function () {
+        playClickSfx(659.25);
+        state.vocabFocusMode = "word";
+        state.isCardFlipped = false;
+        renderLearningStage();
+      });
+
+      document.getElementById("btnFocusPicture").addEventListener("click", function () {
+        playClickSfx(659.25);
+        state.vocabFocusMode = "picture";
+        state.isCardFlipped = false;
+        renderLearningStage();
+      });
+
+      document.getElementById("vocabFlipArea").addEventListener("click", function () {
+        playClickSfx(740);
+        state.isCardFlipped = !state.isCardFlipped;
+        document.getElementById("flipCardInner").classList.toggle("is-flipped", state.isCardFlipped);
+      });
+
+      document.getElementById("vocabFlipArea").addEventListener("keydown", function (e) {
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          state.isCardFlipped = !state.isCardFlipped;
+          document.getElementById("flipCardInner").classList.toggle("is-flipped", state.isCardFlipped);
+        }
+      });
+
+      document.getElementById("btnShowAllCards").addEventListener("click", function () {
+        playClickSfx(783.99);
+        showView("all-flashcards");
+      });
+
+      document.getElementById("btnBackToPractice").addEventListener("click", function () {
+        playClickSfx(659.25);
+        showView("learning-activity");
+      });
+
+      // Sentence Support Controls
+      document.getElementById("btnToggleSentenceText").addEventListener("click", function () {
+        playClickSfx(659.25);
+        state.isSentenceTextHidden = !state.isSentenceTextHidden;
+        renderLearningStage();
+      });
+
+      document.getElementById("btnToggleBreakdown").addEventListener("click", function () {
+        playClickSfx(659.25);
+        state.showSentenceBreakdown = !state.showSentenceBreakdown;
+        renderLearningStage();
+      });
+
+      document.getElementById("btnResetSentenceCount").addEventListener("click", function () {
+        playClickSfx(493.88);
+        resetUniqueSentencesForLevel(state.selectedLevelId);
+        renderLearningStage();
+        showToast("Sentence presentation count reset!");
+      });
+
+      // Audio Controls
+      document.getElementById("btnSpeakNormal").addEventListener("click", function () {
+        const item = state.items[state.currentIndex];
+        if (!item) return;
+        const text = state.selectedCategory === "vocabulary" ? item.word : item.sentence;
+        speakLearningText(text, 0.95);
+      });
+
+      document.getElementById("btnSpeakSlow").addEventListener("click", function () {
+        const item = state.items[state.currentIndex];
+        if (!item) return;
+        const text = state.selectedCategory === "vocabulary" ? item.word : item.sentence;
+        speakLearningText(text, 0.65);
+      });
+
+      document.getElementById("btnReplayAudio").addEventListener("click", function () {
+        const item = state.items[state.currentIndex];
+        if (!item) return;
+        const text = state.selectedCategory === "vocabulary" ? item.word : item.sentence;
+        speakLearningText(text, state.lastSpeechRate || 0.95);
+      });
+
+      // Previous, Next & Shuffle Controls
+      document.getElementById("btnPrevItem").addEventListener("click", function () {
+        if (state.currentIndex > 0) {
+          stopSpeech();
+          playClickSfx(523.25);
+          state.currentIndex--;
+          state.isCardFlipped = false;
+          renderLearningStage();
+        }
+      });
+
+      document.getElementById("btnNextItem").addEventListener("click", function () {
+        if (state.currentIndex < state.items.length - 1) {
+          stopSpeech();
+          playClickSfx(659.25);
+          state.currentIndex++;
+          state.isCardFlipped = false;
+          renderLearningStage();
+        }
+      });
+
+      document.getElementById("btnShuffleItem").addEventListener("click", function () {
+        playClickSfx(880);
+        shuffleCurrentItem();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (state.currentView !== "learning-activity") return;
+        if (e.key === "ArrowLeft" && state.currentIndex > 0) {
+          stopSpeech();
+          state.currentIndex--;
+          state.isCardFlipped = false;
+          renderLearningStage();
+        } else if (e.key === "ArrowRight" && state.currentIndex < state.items.length - 1) {
+          stopSpeech();
+          state.currentIndex++;
+          state.isCardFlipped = false;
+          renderLearningStage();
+        }
+      });
+
+      // Games Level Chips (in top header bar on Games Screen)
+      document.querySelectorAll(".level-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          playClickSfx(659.25);
+          document.querySelectorAll(".level-chip").forEach(function (c) { c.classList.remove("active"); });
+          chip.classList.add("active");
+          state.gameLevelId = Number(chip.getAttribute("data-game-level")) || 1;
+          renderGamesStage();
+        });
+      });
+
+      // Teacher Settings Toggles (BGM removed)
+      document.getElementById("toggleSfx").addEventListener("click", function () {
+        state.settings.sfx = !state.settings.sfx;
+        Data.saveSettings(state.settings);
+        syncSettingsUI();
+        if (state.settings.sfx) playClickSfx(783.99);
+      });
+
+      document.getElementById("toggleAnim").addEventListener("click", function () {
+        state.settings.animations = !state.settings.animations;
+        Data.saveSettings(state.settings);
+        syncSettingsUI();
+        playClickSfx(659.25);
+      });
+
+      document.getElementById("btnResetProgress").addEventListener("click", function () {
+        playClickSfx(440);
+        state.progress = { viewed: {}, uniqueSentences: {} };
+        saveProgress();
+        showToast("Learning progress has been reset!");
+      });
+
+      document.getElementById("btnSettingsDone").addEventListener("click", function () {
+        playClickSfx(523.25);
+        showView("main-menu");
+      });
+
+      /* ----------------------------------------------------------------------
+         LIGHTWEIGHT SNOWFALL PARTICLE ANIMATION
+         ---------------------------------------------------------------------- */
+      function initSnowfall() {
+        const canvas = document.getElementById("snowCanvas");
+        const ctx = canvas.getContext("2d");
+        let width = (canvas.width = window.innerWidth);
+        let height = (canvas.height = window.innerHeight);
+
+        const flakeCount = Math.min(75, Math.floor(width / 18));
+        const flakes = [];
+        for (let i = 0; i < flakeCount; i++) {
+          flakes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 3.2 + 1.4,
+            speedY: Math.random() * 0.85 + 0.35,
+            drift: Math.random() * 0.6 - 0.3,
+            alpha: Math.random() * 0.55 + 0.35
+          });
+        }
+
+        window.addEventListener("resize", function () {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        });
+
+        function renderSnow() {
+          if (state.settings.animations) {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < flakes.length; i++) {
+              const f = flakes[i];
+              f.y += f.speedY;
+              f.x += f.drift + Math.sin(f.y * 0.012) * 0.25;
+
+              if (f.y > height + 6) {
+                f.y = -6;
+                f.x = Math.random() * width;
+              }
+              if (f.x > width + 6) f.x = -6;
+              if (f.x < -6) f.x = width + 6;
+
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(255, 255, 255, " + f.alpha + ")";
+              ctx.fill();
+            }
+          }
+          requestAnimationFrame(renderSnow);
+        }
+
+        renderSnow();
+      }
+
+      /* ----------------------------------------------------------------------
+         INITIALIZATION
+         ---------------------------------------------------------------------- */
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialView = urlParams.get("view");
+      const initialLevel = Number(urlParams.get("level"));
+      if ([1, 2, 3].includes(initialLevel)) {
+        state.gameLevelId = initialLevel;
+        document.querySelectorAll(".level-chip").forEach(function (c) {
+          c.classList.toggle("active", Number(c.getAttribute("data-game-level")) === initialLevel);
+        });
+      }
+
+      syncSettingsUI();
+      initSnowfall();
+      showView(initialView === "games" ? "games" : "main-menu");
+    })();
+  </script>
+</body>
+</html>

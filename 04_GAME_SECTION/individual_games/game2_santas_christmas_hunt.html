@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Santa's Christmas Hunt: Find the Twins – Christmas Wonderland</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=Lilita+One&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & SMART BOARD SCALING
+       ========================================================================== */
+    :root {
+      --cw-red: #c92a2a;
+      --cw-red-dark: #961b1b;
+      --cw-red-light: #ff6b6b;
+      --cw-green: #1e6b3a;
+      --cw-green-dark: #124725;
+      --cw-green-light: #40c057;
+      --cw-gold: #f59f00;
+      --cw-gold-light: #ffe066;
+      --cw-gold-dark: #b87400;
+      --cw-cream: #fff9eb;
+      --cw-night: #0f2236;
+      --cw-ink: #2b2118;
+      --cw-muted: #5c4d3c;
+
+      --font-title: "Lilita One", "Comic Sans MS", cursive, sans-serif;
+      --font-body: "Balsamiq Sans", "Comic Sans MS", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      color: var(--cw-ink);
+      background: #102a45;
+      touch-action: manipulation;
+    }
+
+    /* ==========================================================================
+       2. CHRISTMAS SCENE BACKGROUND & HEADER HUD
+       ========================================================================== */
+    .game-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      filter: brightness(0.95);
+    }
+
+    .scene-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at center, rgba(10, 22, 40, 0.06) 45%, rgba(8, 18, 34, 0.42) 100%);
+      pointer-events: none;
+    }
+
+    .top-hud {
+      position: relative;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(6px, 0.9vw, 12px);
+      padding: clamp(8px, 1.1vh, 13px) clamp(12px, 1.8vw, 24px);
+      background: linear-gradient(180deg, rgba(15, 34, 54, 0.95) 0%, rgba(15, 34, 54, 0.84) 100%);
+      border-bottom: clamp(3px, 0.35vh, 4px) solid var(--cw-gold);
+      flex-shrink: 0;
+      min-height: clamp(56px, 7.5vh, 76px);
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: clamp(6px, 0.8vw, 10px);
+      flex-wrap: wrap;
+    }
+
+    .hud-title-badge {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: linear-gradient(180deg, #fffdf7 0%, #f5e6c4 100%);
+      border: 3px solid var(--cw-gold);
+      border-radius: 999px;
+      padding: 4px 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .hud-title-badge img {
+      height: clamp(28px, 4vh, 42px);
+      width: auto;
+      object-fit: contain;
+    }
+
+    .hud-title-badge span {
+      font-family: var(--font-title);
+      font-size: clamp(0.95rem, 1.5vw, 1.4rem);
+      color: var(--cw-red);
+      letter-spacing: 0.3px;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 2px solid var(--cw-gold-light);
+      color: #fff;
+      font-weight: 700;
+      font-size: clamp(0.84rem, 1.2vw, 1.08rem);
+      padding: 5px 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-twins-pill {
+      background: linear-gradient(180deg, #2b8a3e 0%, var(--cw-green-dark) 100%);
+      border-color: var(--cw-gold-light);
+      font-size: clamp(0.92rem, 1.35vw, 1.2rem);
+      padding: 6px 16px;
+      box-shadow: 0 0 12px rgba(64, 192, 87, 0.45);
+    }
+
+    .hud-score-pill {
+      background: #fff3bf;
+      border-color: var(--cw-gold);
+      color: var(--cw-ink);
+      font-family: var(--font-title);
+      font-size: clamp(0.98rem, 1.4vw, 1.28rem);
+      padding: 5px 15px;
+    }
+
+    .hud-timer-pill {
+      background: var(--cw-red);
+      border-color: var(--cw-gold-light);
+      font-family: var(--font-title);
+      font-size: clamp(1.05rem, 1.6vw, 1.45rem);
+      padding: 5px 15px;
+      letter-spacing: 0.8px;
+    }
+
+    .hud-timer-pill.paused {
+      background: #e67700;
+    }
+
+    .hud-timer-pill.urgent {
+      animation: pulseUrgent 0.55s infinite alternate;
+      background: #e03131;
+    }
+
+    @keyframes pulseUrgent {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    /* ==========================================================================
+       3. BUTTONS
+       ========================================================================== */
+    .btn {
+      font-family: var(--font-body);
+      font-weight: 700;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.13s ease, filter 0.13s ease;
+      line-height: 1.1;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.05);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .btn-hud {
+      background: linear-gradient(180deg, #fffdf7 0%, #f3e4c3 100%);
+      color: var(--cw-ink);
+      border: 2.5px solid var(--cw-gold);
+      padding: 6px 13px;
+      font-size: clamp(0.82rem, 1.15vw, 1.02rem);
+      box-shadow: 0 3px 0 var(--cw-gold-dark);
+      min-height: clamp(36px, 4.5vh, 44px);
+    }
+
+    .btn-hud.active-on {
+      background: linear-gradient(180deg, #40c057 0%, var(--cw-green) 100%);
+      color: #fff;
+      border-color: var(--cw-gold-light);
+      box-shadow: 0 3px 0 var(--cw-green-dark);
+    }
+
+    .btn-hud.pause-active {
+      background: linear-gradient(180deg, #ffd43b 0%, #f59f00 100%);
+      color: var(--cw-ink);
+      border-color: var(--cw-red);
+    }
+
+    .btn-hud-games {
+      background: linear-gradient(180deg, #4dabf7 0%, #1c7ed6 100%);
+      color: #fff;
+      border: 2.5px solid var(--cw-gold-light);
+      padding: 6px 13px;
+      font-size: clamp(0.82rem, 1.15vw, 1.02rem);
+      box-shadow: 0 3px 0 #1864ab;
+      min-height: clamp(36px, 4.5vh, 44px);
+    }
+
+    .btn-hud-exit {
+      background: linear-gradient(180deg, #ff6b6b 0%, var(--cw-red) 100%);
+      color: #fff;
+      border: 2.5px solid var(--cw-gold-light);
+      padding: 6px 13px;
+      font-size: clamp(0.82rem, 1.15vw, 1.02rem);
+      box-shadow: 0 3px 0 var(--cw-red-dark);
+      min-height: clamp(36px, 4.5vh, 44px);
+    }
+
+    /* ==========================================================================
+       4. SCREENS & START OVERLAY
+       ========================================================================== */
+    .stage-container {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .start-card {
+      width: 92%;
+      max-width: 820px;
+      background: linear-gradient(180deg, rgba(255, 253, 247, 0.96) 0%, rgba(255, 245, 224, 0.96) 100%);
+      border: 6px solid var(--cw-gold);
+      border-radius: 32px;
+      padding: clamp(18px, 3vh, 32px) clamp(20px, 3.5vw, 40px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(12px, 2vh, 20px);
+    }
+
+    .start-logo {
+      max-width: clamp(250px, 38vw, 440px);
+      max-height: clamp(120px, 23vh, 210px);
+      object-fit: contain;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.3));
+    }
+
+    .how-to-play-box {
+      background: #fff;
+      border: 3px solid rgba(245, 159, 0, 0.55);
+      border-radius: 20px;
+      padding: clamp(12px, 1.8vh, 18px) clamp(16px, 2.5vw, 28px);
+      font-size: clamp(0.98rem, 1.45vw, 1.25rem);
+      color: var(--cw-ink);
+      line-height: 1.4;
+    }
+
+    .round-preview-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .round-badge-chip {
+      background: #e6fcf5;
+      border: 2px solid var(--cw-green);
+      color: var(--cw-green-dark);
+      font-weight: 700;
+      font-size: clamp(0.82rem, 1.15vw, 0.98rem);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .btn-start-hunt {
+      min-width: clamp(260px, 34vw, 380px);
+      min-height: clamp(62px, 8.5vh, 80px);
+      background: linear-gradient(180deg, #ff5959 0%, var(--cw-red) 100%);
+      border: 4px solid var(--cw-gold-light);
+      color: #fff;
+      font-family: var(--font-title);
+      font-size: clamp(1.45rem, 2.3vw, 2rem);
+      letter-spacing: 0.7px;
+      box-shadow: 0 7px 0 var(--cw-red-dark), 0 14px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ==========================================================================
+       5. SCATTERED HUNT ARENA & SPRITE ITEMS (1.png – 28.png)
+       ========================================================================== */
+    .hunt-arena {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .paused-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 18;
+      background: rgba(15, 34, 54, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .paused-curtain.visible {
+      display: flex;
+    }
+
+    .paused-banner {
+      background: linear-gradient(180deg, #fffdf7 0%, #ffe066 100%);
+      border: 5px solid var(--cw-red);
+      border-radius: 28px;
+      padding: 20px 36px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .paused-banner h2 {
+      font-family: var(--font-title);
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      color: var(--cw-red);
+      margin-bottom: 8px;
+    }
+
+    .hunt-sprite {
+      position: absolute;
+      cursor: pointer;
+      transform-origin: center center;
+      transition: transform 0.16s ease, filter 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hunt-sprite img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    }
+
+    .hunt-sprite:hover:not(.found-twin) {
+      filter: brightness(1.08);
+    }
+
+    /* First clicked twin highlight */
+    .hunt-sprite.selected-first {
+      z-index: 20 !important;
+      filter: drop-shadow(0 0 16px #ffe066) drop-shadow(0 0 28px #ff922b);
+      animation: pulseSelected 0.65s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulseSelected {
+      from { transform: translate(-50%, -50%) scale(1.06) rotate(var(--rot, 0deg)); }
+      to { transform: translate(-50%, -50%) scale(1.16) rotate(var(--rot, 0deg)); }
+    }
+
+    /* Wrong click wiggle */
+    .hunt-sprite.wrong-tap {
+      animation: wrongWiggle 0.38s ease;
+    }
+
+    @keyframes wrongWiggle {
+      0%, 100% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); }
+      25% { transform: translate(calc(-50% - 8px), -50%) rotate(calc(var(--rot, 0deg) - 8deg)); }
+      50% { transform: translate(calc(-50% + 8px), -50%) rotate(calc(var(--rot, 0deg) + 8deg)); }
+      75% { transform: translate(calc(-50% - 5px), -50%) rotate(calc(var(--rot, 0deg) - 4deg)); }
+    }
+
+    /* Found Twin: glows brightly, moves/bounces continuously, and stays visible on screen! */
+    .hunt-sprite.found-twin {
+      z-index: 22 !important;
+      cursor: default;
+      filter:
+        drop-shadow(0 0 14px #ffe066)
+        drop-shadow(0 0 26px #40c057)
+        drop-shadow(0 0 38px #ffd43b);
+      animation: twinCelebrateFloat 1.15s infinite alternate ease-in-out;
+    }
+
+    @keyframes twinCelebrateFloat {
+      0% {
+        transform: translate(-50%, -50%) scale(1.1) rotate(-5deg);
+      }
+      100% {
+        transform: translate(-50%, calc(-50% - 12px)) scale(1.22) rotate(5deg);
+      }
+    }
+
+    .twin-pts-tag {
+      position: absolute;
+      top: -14px;
+      right: -10px;
+      background: linear-gradient(180deg, #40c057 0%, var(--cw-green-dark) 100%);
+      color: #fff;
+      border: 2.5px solid var(--cw-gold-light);
+      font-family: var(--font-title);
+      font-size: clamp(0.9rem, 1.35vw, 1.15rem);
+      padding: 2px 10px;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       6. MODALS: ROUND CLEAR CONGRATULATIONS, TIME'S UP & GAME SETTINGS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(8, 18, 34, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 660px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #ffffff 0%, var(--cw-cream) 100%);
+      border: 6px solid var(--cw-gold);
+      border-radius: 32px;
+      padding: clamp(18px, 2.8vh, 30px);
+      text-align: center;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .modal-card h2 {
+      font-family: var(--font-title);
+      font-size: clamp(1.65rem, 3vw, 2.4rem);
+      color: var(--cw-red);
+      line-height: 1.12;
+    }
+
+    .congrats-message {
+      font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+      font-weight: 700;
+      color: var(--cw-green-dark);
+      background: #e6fcf5;
+      border: 3px solid var(--cw-green);
+      border-radius: 20px;
+      padding: 12px 20px;
+      line-height: 1.35;
+    }
+
+    .score-highlight-box {
+      background: #fff3bf;
+      border: 3px solid var(--cw-gold-dark);
+      border-radius: 20px;
+      padding: 10px 28px;
+      font-family: var(--font-title);
+      font-size: clamp(1.4rem, 2.4vw, 2rem);
+      color: var(--cw-ink);
+    }
+
+    .btn-next-round {
+      width: 100%;
+      min-height: 58px;
+      background: linear-gradient(180deg, #40c057 0%, var(--cw-green) 100%);
+      border: 4px solid var(--cw-gold-light);
+      color: #fff;
+      font-family: var(--font-title);
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      letter-spacing: 0.6px;
+      box-shadow: 0 5px 0 var(--cw-green-dark);
+    }
+
+    /* Settings Controls */
+    .settings-section {
+      width: 100%;
+      background: #fff;
+      border: 2.5px solid rgba(245, 159, 0, 0.5);
+      border-radius: 18px;
+      padding: 12px 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-row-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .settings-row-header strong {
+      font-size: 1.05rem;
+      color: var(--cw-ink);
+    }
+
+    .settings-row-header small {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--cw-muted);
+    }
+
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff9eb;
+      border: 2px solid var(--cw-gold-dark);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .btn-step-pm {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--cw-red);
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-step-pm.plus {
+      background: var(--cw-green);
+    }
+
+    .stepper-val {
+      min-width: 68px;
+      text-align: center;
+      font-family: var(--font-title);
+      font-size: 1.2rem;
+      color: var(--cw-ink);
+    }
+
+    .levels-config-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .levels-config-table th,
+    .levels-config-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #f1e6cf;
+      text-align: center;
+    }
+
+    .levels-config-table th {
+      color: var(--cw-red);
+      font-weight: 700;
+    }
+
+    .num-mini {
+      width: 56px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 2px solid var(--cw-gold-dark);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Christmas Scene Background -->
+    <div id="sceneBg" class="scene-bg"></div>
+    <div class="scene-vignette"></div>
+
+    <!-- Background Music Audio Element (same folder: individual_games/game2.mp3) -->
+    <audio id="bgmAudio" src="game2.mp3" loop preload="auto"></audio>
+
+    <!-- ======================================================================
+         HEADER HUD BAR
+         ====================================================================== -->
+    <header class="top-hud">
+      <div class="hud-group">
+        <div class="hud-title-badge">
+          <img id="hudLogoImg" alt="Santa's Christmas Hunt" />
+          <span>Santa's Christmas Hunt</span>
+        </div>
+        <span id="hudRoundBadge" class="hud-pill">Round 1 / 5</span>
+        <span id="hudTwinsLeftPill" class="hud-pill hud-twins-pill" style="display: none;">🎄 Twins Left: 2</span>
+        <span id="hudScorePill" class="hud-pill hud-score-pill">⭐ 0 pts</span>
+      </div>
+
+      <div id="hudTimerGroup" class="hud-group" style="display: none;">
+        <div id="hudTimerPill" class="hud-pill hud-timer-pill">⏱️ 01:00</div>
+        <button id="btnPauseTimer" class="btn btn-hud" type="button">⏸️ Pause</button>
+      </div>
+
+      <div class="hud-group">
+        <button id="btnToggleBgm" class="btn btn-hud active-on" type="button">🎵 BGM: ON</button>
+        <button id="btnOpenSettings" class="btn btn-hud" type="button">⚙️ Settings</button>
+        <button id="btnReturnGames" class="btn btn-hud-games" type="button">🎮 Games Screen</button>
+        <button id="btnExitHub" class="btn btn-hud-exit" type="button">🏠 Main Hub</button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         MAIN STAGE
+         ====================================================================== -->
+    <main class="stage-container">
+      <!-- SCREEN 1: START SCREEN -->
+      <section id="screenStart" class="screen active">
+        <div class="start-card">
+          <img id="startLogoImg" class="start-logo" alt="Santa's Christmas Hunt: Find the Twins" />
+
+          <div class="how-to-play-box">
+            🎅 <strong>How to Play:</strong> Search the festive Christmas scene and tap the <strong>matching twin pairs</strong> hidden among the holiday characters and decorations! Each round gets trickier with more items, tilted angles, and higher reward points!
+          </div>
+
+          <div id="roundPreviewStrip" class="round-preview-strip"></div>
+
+          <button id="btnStartHunt" class="btn btn-start-hunt" type="button">
+            <span>🎄 Start Christmas Hunt</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: ACTIVE HUNT ARENA -->
+      <section id="screenHunt" class="screen">
+        <div id="huntArena" class="hunt-arena">
+          <div id="pausedCurtain" class="paused-curtain">
+            <div class="paused-banner">
+              <h2>⏸️ Timer Paused</h2>
+              <p style="font-size: 1.1rem; font-weight: 700; color: var(--cw-muted); margin-bottom: 14px;">
+                Take your time looking! Tap Resume when ready to continue.
+              </p>
+              <button id="btnResumeFromCurtain" class="btn btn-next-round" type="button" style="min-height: 50px;">
+                ▶️ Resume Hunt
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         MODAL 1: ROUND CLEAR CHRISTMAS CONGRATULATIONS + NEXT BUTTON
+         ====================================================================== -->
+    <div id="roundClearModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2 id="congratsTitle">🎄 Ho! Ho! Ho! Merry Christmas! 🎄</h2>
+
+        <div id="congratsMessage" class="congrats-message">
+          🎅 Amazing job! Santa's elves cheered as you found every single Christmas twin pair in this round!
+        </div>
+
+        <div id="roundClearScoreBox" class="score-highlight-box">
+          Total Score: 0 pts
+        </div>
+
+        <button id="btnNextRound" class="btn btn-next-round" type="button">
+          <span>Next Round</span>
+          <span>▶</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 2: TIME'S UP POPUP
+         ====================================================================== -->
+    <div id="timeUpModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2>⏰ Jingle Bells! Time's Up! ⏰</h2>
+        <div class="congrats-message" style="background: #fff3bf; border-color: var(--cw-gold-dark); color: var(--cw-ink);">
+          🎅 Great effort searching Santa's workshop! Want to try this round again or restart from Round 1?
+        </div>
+        <div id="timeUpScoreBox" class="score-highlight-box">Total Score: 0 pts</div>
+        <div style="width: 100%; display: flex; gap: 12px;">
+          <button id="btnRetryRound" class="btn btn-next-round" type="button" style="flex: 1;">
+            🔁 Retry Round
+          </button>
+          <button id="btnRestartGame" class="btn btn-hud" type="button" style="min-height: 58px; padding: 0 20px;">
+            🎄 Round 1
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 3: GAME SETTINGS
+         ====================================================================== -->
+    <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2>⚙️ Game Settings</h2>
+
+        <!-- Timer Adjuster (+ and -) -->
+        <div class="settings-section">
+          <div class="settings-row-header">
+            <div>
+              <strong>⏱️ Round Timer</strong>
+              <small>Default is 1 minute (60s). Adjust with – and + buttons.</small>
+            </div>
+            <div class="stepper-group">
+              <button id="btnTimerMinus" class="btn-step-pm" type="button" aria-label="Decrease Timer">–</button>
+              <span id="settingsTimerDisplay" class="stepper-val">01:00</span>
+              <button id="btnTimerPlus" class="btn-step-pm plus" type="button" aria-label="Increase Timer">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Per-Round Twin Count & Escalating Reward Points Range -->
+        <div class="settings-section">
+          <div class="settings-row-header">
+            <div>
+              <strong>👯 Twin Sets & Reward Points per Round</strong>
+              <small>Higher rounds award higher random points per twin set found!</small>
+            </div>
+          </div>
+
+          <table class="levels-config-table">
+            <thead>
+              <tr>
+                <th>Round</th>
+                <th>Difficulty</th>
+                <th>Twin Sets</th>
+                <th>Min Pts</th>
+                <th>Max Pts</th>
+              </tr>
+            </thead>
+            <tbody id="levelsConfigBody"></tbody>
+          </table>
+        </div>
+
+        <button id="btnCloseSettings" class="btn btn-next-round" type="button">
+          ✅ Save & Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. ASSET & HUB PATH RESOLUTION (1.png – 28.png in 02_CHARACTERS)
+         ---------------------------------------------------------------------- */
+      const CHARACTER_COUNT = 28; // 1.png to 28.png inside 02_CHARACTERS
+      let resolvedCharBasePath = "../../02_CHARACTERS/";
+
+      function resolveImageWithFallback(candidates, onSuccess) {
+        let idx = 0;
+        function next() {
+          if (idx >= candidates.length) return;
+          const src = candidates[idx++];
+          const probe = new Image();
+          probe.onload = function () { onSuccess(src); };
+          probe.onerror = next;
+          probe.src = src;
+        }
+        next();
+      }
+
+      // Resolve Game 2 Background
+      resolveImageWithFallback(
+        [
+          "../game_backgrounds/bg_game2_santas_christmas_hunt.jpg",
+          "../../04_GAMES_SECTION/game_backgrounds/bg_game2_santas_christmas_hunt.jpg",
+          "../../04_GAME_SECTION/game_backgrounds/bg_game2_santas_christmas_hunt.jpg"
+        ],
+        function (validBg) {
+          document.getElementById("sceneBg").style.backgroundImage = "url('" + validBg + "')";
+        }
+      );
+
+      // Resolve Game 2 Logo
+      resolveImageWithFallback(
+        [
+          "../game_logos/logo_game2_santas_christmas_hunt.png",
+          "../../04_GAMES_SECTION/game_logos/logo_game2_santas_christmas_hunt.png",
+          "../../04_GAME_SECTION/game_logos/logo_game2_santas_christmas_hunt.png"
+        ],
+        function (validLogo) {
+          document.getElementById("hudLogoImg").src = validLogo;
+          document.getElementById("startLogoImg").src = validLogo;
+        }
+      );
+
+      // Verify 02_CHARACTERS/1.png path
+      resolveImageWithFallback(
+        [
+          "../../02_CHARACTERS/1.png",
+          "../02_CHARACTERS/1.png",
+          "../../../02_CHARACTERS/1.png"
+        ],
+        function (validSample) {
+          resolvedCharBasePath = validSample.replace(/1\.png$/, "");
+        }
+      );
+
+      function navigateToHub(queryString) {
+        const candidates = [
+          "../../08_MAIN_HUB/index.html",
+          "../08_MAIN_HUB/index.html",
+          "../../../08_MAIN_HUB/index.html"
+        ];
+        const suffix = queryString ? "?" + queryString : "";
+        let idx = 0;
+        function tryNext() {
+          if (idx >= candidates.length) {
+            window.location.href = candidates[0] + suffix;
+            return;
+          }
+          const target = candidates[idx++];
+          fetch(target, { method: "HEAD" })
+            .then(function (res) {
+              if (res.ok || res.type === "opaque" || res.status === 0) {
+                window.location.href = target + suffix;
+              } else {
+                tryNext();
+              }
+            })
+            .catch(function () {
+              window.location.href = candidates[0] + suffix;
+            });
+        }
+        tryNext();
+      }
+
+      /* ----------------------------------------------------------------------
+         2. 5-ROUND PROGRESSION & GAME SETTINGS STATE
+         ---------------------------------------------------------------------- */
+      const urlParams = new URLSearchParams(window.location.search);
+      const hubLevelParam = urlParams.get("level") || "1";
+
+      const state = {
+        currentRound: 1, // 1 to 5
+        totalScore: 0,
+        timerDurationSec: 60, // Default 1 minute
+        timeRemainingSec: 60,
+        timerInterval: null,
+        isTimerPaused: false,
+        isRoundActive: false,
+        bgmEnabled: true,
+        selectedSpriteEl: null,
+        twinsTotalInRound: 2,
+        twinsRemaining: 2,
+        // Configurable per-round difficulty, twin count, and escalating reward points
+        roundsConfig: [
+          { round: 1, label: "Easy", twinSets: 2, decoyCount: 12, minPts: 1, maxPts: 3, minSize: 96, maxSize: 132, maxTilt: 12 },
+          { round: 2, label: "Normal", twinSets: 3, decoyCount: 18, minPts: 2, maxPts: 4, minSize: 84, maxSize: 136, maxTilt: 20 },
+          { round: 3, label: "Medium", twinSets: 4, decoyCount: 25, minPts: 3, maxPts: 6, minSize: 74, maxSize: 142, maxTilt: 26 },
+          { round: 4, label: "Hard", twinSets: 5, decoyCount: 34, minPts: 4, maxPts: 8, minSize: 64, maxSize: 148, maxTilt: 32 },
+          { round: 5, label: "Expert", twinSets: 6, decoyCount: 44, minPts: 5, maxPts: 10, minSize: 56, maxSize: 154, maxTilt: 38 }
+        ]
+      };
+
+      const CHRISTMAS_CONGRATS_MESSAGES = [
+        "🎅 Ho! Ho! Ho! Fantastic eyes! You found all the Christmas twins in Round 1!",
+        "🎄 Jingle all the way! Santa's reindeer are cheering for your sharp eyes!",
+        "⛄ Frosty the Snowman is amazed! You spotted every hidden twin in the snow!",
+        "🧝 Santa's head elf says you are a Master Christmas Detective!",
+        "🌟 Merry Christmas Champion! You conquered all 5 rounds of Santa's Christmas Hunt!"
+      ];
+
+      /* ----------------------------------------------------------------------
+         3. AUDIO ENGINE (game2.mp3 + FESTIVE SFX)
+         ---------------------------------------------------------------------- */
+      const bgmAudio = document.getElementById("bgmAudio");
+      bgmAudio.volume = 0.35;
+      let audioCtx = null;
+
+      function ensureBgmPlaying() {
+        if (state.bgmEnabled && bgmAudio.paused) {
+          bgmAudio.play().catch(function () {});
+        }
+      }
+
+      function playTone(freq, duration, type, volume) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(volume || 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playSelectSfx() {
+        playTone(659.25, 0.1, "sine", 0.09);
+      }
+
+      function playTwinFoundSfx() {
+        playTone(523.25, 0.11, "triangle", 0.12);
+        setTimeout(function () { playTone(659.25, 0.11, "triangle", 0.12); }, 85);
+        setTimeout(function () { playTone(783.99, 0.14, "triangle", 0.14); }, 170);
+        setTimeout(function () { playTone(1046.5, 0.24, "triangle", 0.15); }, 255);
+      }
+
+      function playMismatchSfx() {
+        playTone(230, 0.16, "sawtooth", 0.07);
+        setTimeout(function () { playTone(185, 0.2, "sawtooth", 0.07); }, 110);
+      }
+
+      /* ----------------------------------------------------------------------
+         4. SCATTERED SPRITE GENERATOR (1.png – 28.png)
+         ---------------------------------------------------------------------- */
+      function buildScatteredRound(roundNumber) {
+        const cfg = state.roundsConfig[roundNumber - 1];
+        const arena = document.getElementById("huntArena");
+
+        // Remove previous sprites while keeping the pause curtain intact
+        arena.querySelectorAll(".hunt-sprite").forEach(function (el) { el.remove(); });
+
+        state.selectedSpriteEl = null;
+        state.twinsTotalInRound = cfg.twinSets;
+        state.twinsRemaining = cfg.twinSets;
+        state.isRoundActive = true;
+        state.isTimerPaused = false;
+        document.getElementById("pausedCurtain").classList.remove("visible");
+
+        updateHudStatus();
+
+        // Build array [1..28] and shuffle to pick distinct twin characters
+        const allIds = [];
+        for (let i = 1; i <= CHARACTER_COUNT; i++) {
+          allIds.push(i);
+        }
+        shuffleArray(allIds);
+
+        const twinCharIds = allIds.slice(0, Math.min(cfg.twinSets, CHARACTER_COUNT));
+        const decoyPoolIds = allIds.slice(twinCharIds.length);
+        // Fallback if twinSets > 20 so decoys still exist
+        const usableDecoys = decoyPoolIds.length > 0 ? decoyPoolIds : allIds;
+
+        const spawnList = [];
+
+        // Create Twin Sets (each set gets its own random point reward within round's minPts..maxPts)
+        twinCharIds.forEach(function (charId, pairIndex) {
+          const pairPoints =
+            Math.floor(Math.random() * (cfg.maxPts - cfg.minPts + 1)) + cfg.minPts;
+
+          for (let copy = 0; copy < 2; copy++) {
+            spawnList.push({
+              uid: "twin_" + pairIndex + "_" + copy,
+              charId: charId,
+              isTwin: true,
+              pairId: "pair_" + pairIndex,
+              points: pairPoints,
+              zIndex: 6 + Math.floor(Math.random() * 6) // Keeps twins reasonably accessible even when overlapping
+            });
+          }
+        });
+
+        // Create Non-Twin Decoys (each decoy charId appears at most once per round so no accidental twins!)
+        const shuffledDecoys = shuffleArray(usableDecoys.slice());
+        const actualDecoyCount = Math.min(cfg.decoyCount, shuffledDecoys.length);
+        for (let d = 0; d < actualDecoyCount; d++) {
+          spawnList.push({
+            uid: "decoy_" + d,
+            charId: shuffledDecoys[d],
+            isTwin: false,
+            pairId: null,
+            points: 0,
+            // Some decoys sit slightly above or below twins so images playfully peek behind one another
+            zIndex: 3 + Math.floor(Math.random() * 11)
+          });
+        }
+
+        // Compute non-uniform organic positions across the viewport
+        const arenaRect = arena.getBoundingClientRect();
+        const width = arenaRect.width || window.innerWidth;
+        const height = arenaRect.height || (window.innerHeight - 72);
+        const placedCenters = [];
+
+        // Scale base sprite size relative to viewport area for Smart Boards vs laptops
+        const screenScale = Math.max(0.75, Math.min(1.45, Math.min(width, height) / 760));
+
+        shuffleArray(spawnList).forEach(function (item) {
+          const rawSize =
+            Math.floor(Math.random() * (cfg.maxSize - cfg.minSize + 1)) + cfg.minSize;
+          const sizePx = Math.round(rawSize * screenScale);
+          const tiltDeg = Math.round((Math.random() * 2 - 1) * cfg.maxTilt);
+
+          const marginX = Math.max(46, sizePx * 0.55);
+          const marginY = Math.max(46, sizePx * 0.55);
+
+          let bestX = width / 2;
+          let bestY = height / 2;
+          let bestMinDist = -1;
+
+          // Sample candidate positions: allows partial overlap ("hiding behind another image")
+          // while preventing twins from being buried completely underneath another image
+          const attempts = item.isTwin ? 24 : 12;
+          for (let a = 0; a < attempts; a++) {
+            const cx = marginX + Math.random() * Math.max(40, width - marginX * 2);
+            const cy = marginY + Math.random() * Math.max(40, height - marginY * 2);
+
+            let minDist = Infinity;
+            for (let p = 0; p < placedCenters.length; p++) {
+              const dist = Math.hypot(cx - placedCenters[p].x, cy - placedCenters[p].y);
+              if (dist < minDist) minDist = dist;
+            }
+
+            if (minDist > bestMinDist) {
+              bestMinDist = minDist;
+              bestX = cx;
+              bestY = cy;
+            }
+          }
+
+          placedCenters.push({ x: bestX, y: bestY, isTwin: item.isTwin });
+
+          const el = document.createElement("div");
+          el.className = "hunt-sprite";
+          el.style.width = sizePx + "px";
+          el.style.height = sizePx + "px";
+          el.style.left = bestX + "px";
+          el.style.top = bestY + "px";
+          el.style.zIndex = String(item.zIndex);
+          el.style.setProperty("--rot", tiltDeg + "deg");
+          el.style.transform = "translate(-50%, -50%) rotate(" + tiltDeg + "deg)";
+
+          el.dataset.isTwin = item.isTwin ? "1" : "0";
+          el.dataset.pairId = item.pairId || "";
+          el.dataset.points = String(item.points);
+          el.dataset.found = "0";
+
+          const img = document.createElement("img");
+          img.src = resolvedCharBasePath + item.charId + ".png";
+          img.alt = "Christmas Character " + item.charId;
+          el.appendChild(img);
+
+          el.addEventListener("pointerdown", function (e) {
+            e.stopPropagation();
+            ensureBgmPlaying();
+            handleSpriteTap(el);
+          });
+
+          arena.appendChild(el);
+        });
+      }
+
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      /* ----------------------------------------------------------------------
+         5. TWIN MATCHING LOGIC
+         ---------------------------------------------------------------------- */
+      function handleSpriteTap(el) {
+        if (!state.isRoundActive || state.isTimerPaused) return;
+        if (el.dataset.found === "1") return;
+
+        // Tapping a decoy image
+        if (el.dataset.isTwin !== "1") {
+          playMismatchSfx();
+          triggerWrongWiggle(el);
+          if (state.selectedSpriteEl) {
+            state.selectedSpriteEl.classList.remove("selected-first");
+            state.selectedSpriteEl = null;
+          }
+          return;
+        }
+
+        // First twin tapped
+        if (!state.selectedSpriteEl) {
+          playSelectSfx();
+          state.selectedSpriteEl = el;
+          el.classList.add("selected-first");
+          return;
+        }
+
+        // Tapped the exact same sprite twice -> deselect
+        if (state.selectedSpriteEl === el) {
+          el.classList.remove("selected-first");
+          state.selectedSpriteEl = null;
+          return;
+        }
+
+        // Check if second tapped sprite belongs to the same twin pair
+        if (state.selectedSpriteEl.dataset.pairId === el.dataset.pairId) {
+          const firstEl = state.selectedSpriteEl;
+          state.selectedSpriteEl = null;
+
+          firstEl.classList.remove("selected-first");
+          firstEl.dataset.found = "1";
+          el.dataset.found = "1";
+
+          firstEl.classList.add("found-twin");
+          el.classList.add("found-twin");
+
+          const ptsEarned = Number(el.dataset.points) || 1;
+          state.totalScore += ptsEarned;
+          state.twinsRemaining = Math.max(0, state.twinsRemaining - 1);
+
+          // Attach glowing points badge onto the newly matched twin
+          const badge = document.createElement("span");
+          badge.className = "twin-pts-tag";
+          badge.textContent = "+" + ptsEarned + " pts!";
+          el.appendChild(badge);
+
+          playTwinFoundSfx();
+          updateHudStatus();
+
+          // Check if all twins in this round are found
+          if (state.twinsRemaining === 0) {
+            state.isRoundActive = false;
+            stopTimer();
+            setTimeout(openRoundClearModal, 850);
+          }
+        } else {
+          // Different twin pair tapped -> mismatch feedback & switch selection
+          playMismatchSfx();
+          triggerWrongWiggle(el);
+          state.selectedSpriteEl.classList.remove("selected-first");
+          state.selectedSpriteEl = null;
+        }
+      }
+
+      function triggerWrongWiggle(el) {
+        el.classList.remove("wrong-tap");
+        void el.offsetWidth;
+        el.classList.add("wrong-tap");
+      }
+
+      /* ----------------------------------------------------------------------
+         6. ROUND TRANSITIONS, TIMER & PAUSE CONTROLS
+         ---------------------------------------------------------------------- */
+      function startRound(roundNum) {
+        state.currentRound = roundNum;
+        state.timeRemainingSec = state.timerDurationSec;
+        state.isTimerPaused = false;
+
+        showScreen("screenHunt");
+        document.getElementById("hudTwinsLeftPill").style.display = "inline-flex";
+        document.getElementById("hudTimerGroup").style.display = "flex";
+        syncPauseButtonUI();
+
+        buildScatteredRound(roundNum);
+        startTimer();
+      }
+
+      function startTimer() {
+        stopTimer();
+        updateTimerDisplay();
+        state.timerInterval = setInterval(function () {
+          if (state.isTimerPaused || !state.isRoundActive) return;
+
+          state.timeRemainingSec--;
+          updateTimerDisplay();
+
+          if (state.timeRemainingSec <= 0) {
+            stopTimer();
+            state.isRoundActive = false;
+            openTimeUpModal();
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+      }
+
+      function formatSeconds(sec) {
+        const s = Math.max(0, sec);
+        const mins = Math.floor(s / 60);
+        const rem = s % 60;
+        return String(mins).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
+      }
+
+      function updateTimerDisplay() {
+        const pill = document.getElementById("hudTimerPill");
+        pill.textContent = "⏱️ " + formatSeconds(state.timeRemainingSec);
+        pill.classList.toggle("paused", state.isTimerPaused);
+        pill.classList.toggle("urgent", !state.isTimerPaused && state.timeRemainingSec <= 10 && state.isRoundActive);
+      }
+
+      function togglePauseTimer() {
+        if (!state.isRoundActive) return;
+        state.isTimerPaused = !state.isTimerPaused;
+        syncPauseButtonUI();
+        updateTimerDisplay();
+        document.getElementById("pausedCurtain").classList.toggle("visible", state.isTimerPaused);
+      }
+
+      function syncPauseButtonUI() {
+        const btn = document.getElementById("btnPauseTimer");
+        if (state.isTimerPaused) {
+          btn.textContent = "▶️ Resume";
+          btn.classList.add("pause-active");
+        } else {
+          btn.textContent = "⏸️ Pause";
+          btn.classList.remove("pause-active");
+        }
+      }
+
+      function updateHudStatus() {
+        const cfg = state.roundsConfig[state.currentRound - 1];
+        document.getElementById("hudRoundBadge").textContent =
+          "Round " + state.currentRound + " / 5 (" + cfg.label + ")";
+        document.getElementById("hudTwinsLeftPill").textContent =
+          "🎄 Twins Left: " + state.twinsRemaining + " / " + state.twinsTotalInRound;
+        document.getElementById("hudScorePill").textContent =
+          "⭐ " + state.totalScore + " pts";
+      }
+
+      function openRoundClearModal() {
+        const modal = document.getElementById("roundClearModal");
+        const title = document.getElementById("congratsTitle");
+        const msg = document.getElementById("congratsMessage");
+        const scoreBox = document.getElementById("roundClearScoreBox");
+        const nextBtn = document.getElementById("btnNextRound");
+
+        const isFinalRound = state.currentRound >= 5;
+        title.textContent = isFinalRound
+          ? "🏆 Merry Christmas Champion! 🏆"
+          : "🎄 Round " + state.currentRound + " Complete! 🎄";
+        msg.textContent = CHRISTMAS_CONGRATS_MESSAGES[state.currentRound - 1];
+        scoreBox.textContent = "Total Score: " + state.totalScore + " pts";
+
+        nextBtn.innerHTML = isFinalRound
+          ? "<span>🔁 Play Again from Round 1</span>"
+          : "<span>Next Round (Round " + (state.currentRound + 1) + ")</span><span>▶</span>";
+
+        modal.classList.add("open");
+      }
+
+      function openTimeUpModal() {
+        document.getElementById("timeUpScoreBox").textContent = "Total Score: " + state.totalScore + " pts";
+        document.getElementById("timeUpModal").classList.add("open");
+      }
+
+      function showScreen(id) {
+        document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+        document.getElementById(id).classList.add("active");
+      }
+
+      /* ----------------------------------------------------------------------
+         7. START PREVIEW & SETTINGS UI BUILDER
+         ---------------------------------------------------------------------- */
+      function renderStartPreviewStrip() {
+        const strip = document.getElementById("roundPreviewStrip");
+        strip.innerHTML = state.roundsConfig
+          .map(function (c) {
+            return (
+              '<span class="round-badge-chip">Round ' +
+              c.round +
+              " (" +
+              c.label +
+              "): " +
+              c.twinSets +
+              " Twins • " +
+              c.minPts +
+              "–" +
+              c.maxPts +
+              " pts</span>"
+            );
+          })
+          .join("");
+      }
+
+      function renderSettingsTable() {
+        document.getElementById("settingsTimerDisplay").textContent = formatSeconds(state.timerDurationSec);
+        const tbody = document.getElementById("levelsConfigBody");
+        tbody.innerHTML = "";
+
+        state.roundsConfig.forEach(function (cfg, idx) {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td><strong>Round " + cfg.round + "</strong></td>" +
+            "<td>" + cfg.label + "</td>" +
+            '<td><input class="num-mini cfg-twins" data-idx="' + idx + '" type="number" min="1" max="15" value="' + cfg.twinSets + '" /></td>' +
+            '<td><input class="num-mini cfg-min" data-idx="' + idx + '" type="number" min="1" max="50" value="' + cfg.minPts + '" /></td>' +
+            '<td><input class="num-mini cfg-max" data-idx="' + idx + '" type="number" min="1" max="100" value="' + cfg.maxPts + '" /></td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         8. EVENT LISTENERS
+         ---------------------------------------------------------------------- */
+      document.getElementById("btnStartHunt").addEventListener("click", function () {
+        ensureBgmPlaying();
+        state.totalScore = 0;
+        startRound(1);
+      });
+
+      document.getElementById("btnNextRound").addEventListener("click", function () {
+        document.getElementById("roundClearModal").classList.remove("open");
+        if (state.currentRound >= 5) {
+          state.totalScore = 0;
+          startRound(1);
+        } else {
+          startRound(state.currentRound + 1);
+        }
+      });
+
+      document.getElementById("btnRetryRound").addEventListener("click", function () {
+        document.getElementById("timeUpModal").classList.remove("open");
+        startRound(state.currentRound);
+      });
+
+      document.getElementById("btnRestartGame").addEventListener("click", function () {
+        document.getElementById("timeUpModal").classList.remove("open");
+        state.totalScore = 0;
+        startRound(1);
+      });
+
+      // Pause / Resume Timer
+      document.getElementById("btnPauseTimer").addEventListener("click", togglePauseTimer);
+      document.getElementById("btnResumeFromCurtain").addEventListener("click", togglePauseTimer);
+
+      // BGM Toggle (game2.mp3)
+      document.getElementById("btnToggleBgm").addEventListener("click", function () {
+        state.bgmEnabled = !state.bgmEnabled;
+        const btn = document.getElementById("btnToggleBgm");
+        btn.textContent = state.bgmEnabled ? "🎵 BGM: ON" : "🔇 BGM: OFF";
+        btn.classList.toggle("active-on", state.bgmEnabled);
+        if (state.bgmEnabled) {
+          bgmAudio.play().catch(function () {});
+        } else {
+          bgmAudio.pause();
+        }
+      });
+
+      // Settings Modal Open / + and - Timer / Save
+      document.getElementById("btnOpenSettings").addEventListener("click", function () {
+        if (state.isRoundActive && !state.isTimerPaused) {
+          togglePauseTimer();
+        }
+        renderSettingsTable();
+        document.getElementById("settingsModal").classList.add("open");
+      });
+
+      document.getElementById("btnTimerMinus").addEventListener("click", function () {
+        state.timerDurationSec = Math.max(15, state.timerDurationSec - 15);
+        document.getElementById("settingsTimerDisplay").textContent = formatSeconds(state.timerDurationSec);
+      });
+
+      document.getElementById("btnTimerPlus").addEventListener("click", function () {
+        state.timerDurationSec = Math.min(600, state.timerDurationSec + 15);
+        document.getElementById("settingsTimerDisplay").textContent = formatSeconds(state.timerDurationSec);
+      });
+
+      document.getElementById("btnCloseSettings").addEventListener("click", function () {
+        document.querySelectorAll(".cfg-twins").forEach(function (inp) {
+          const i = Number(inp.dataset.idx);
+          state.roundsConfig[i].twinSets = Math.max(1, Math.min(15, Number(inp.value) || 2));
+        });
+        document.querySelectorAll(".cfg-min").forEach(function (inp) {
+          const i = Number(inp.dataset.idx);
+          state.roundsConfig[i].minPts = Math.max(1, Math.min(50, Number(inp.value) || 1));
+        });
+        document.querySelectorAll(".cfg-max").forEach(function (inp) {
+          const i = Number(inp.dataset.idx);
+          const minVal = state.roundsConfig[i].minPts;
+          state.roundsConfig[i].maxPts = Math.max(minVal, Math.min(100, Number(inp.value) || minVal));
+        });
+
+        renderStartPreviewStrip();
+        document.getElementById("settingsModal").classList.remove("open");
+
+        // If currently on the start screen, keep timeRemaining synced
+        if (!state.isRoundActive) {
+          state.timeRemainingSec = state.timerDurationSec;
+          updateTimerDisplay();
+        }
+      });
+
+      // Navigation Buttons: Return to 6-Games Screen & Main Hub
+      document.getElementById("btnReturnGames").addEventListener("click", function () {
+        navigateToHub("view=games&level=" + hubLevelParam);
+      });
+
+      document.getElementById("btnExitHub").addEventListener("click", function () {
+        navigateToHub("");
+      });
+
+      // Initialize Start Screen
+      renderStartPreviewStrip();
+      updateHudStatus();
+    })();
+  </script>
+</body>
+</html>

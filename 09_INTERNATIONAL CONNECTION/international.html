@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Christmas Around the World - Teacher Mikee F.E.T</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary-red: #d32f2f;
+    --primary-green: #2e7d32;
+    --gold: #ffb300;
+    --cream: #fffdf7;
+    --dark-slate: #1e293b;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Balsamiq Sans', 'Noto Sans TC', cursive, sans-serif;
+    background-color: #0f2942;
+    color: var(--dark-slate);
+  }
+
+  /* Full-screen Map Background Image */
+  #map-bg-img {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .bg-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(15, 35, 60, 0.14) 0%, rgba(10, 22, 40, 0.44) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #snow-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* MAIN LAYOUT CONTAINER */
+  .app-container {
+    position: relative;
+    z-index: 5;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1vh 2vw 1.5vh 2vw;
+  }
+
+  /* TOP HEADER: BIG CENTERED LOGO + CONTROLS BELOW IT */
+  .top-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    z-index: 10;
+  }
+
+  .title-logo-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-height: 22vh;
+    margin-bottom: 0.6vh;
+  }
+
+  .title-logo-img {
+    height: 21vh;
+    max-height: 220px;
+    width: auto;
+    max-width: 88vw;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+    transition: transform 0.3s ease;
+  }
+
+  .title-logo-img:hover {
+    transform: scale(1.02);
+  }
+
+  .logo-fallback {
+    display: none;
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(2rem, 4.5vw, 4rem);
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 4px 0 #b71c1c, 0 8px 16px rgba(0,0,0,0.6);
+    background: linear-gradient(135deg, #d32f2f, #2e7d32);
+    padding: 10px 32px;
+    border-radius: 50px;
+    border: 4px solid #ffd54f;
+  }
+
+  /* CONTROL FRAMES BENEATH TITLE LOGO */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(10px, 1.5vw, 24px);
+    width: 100%;
+    max-width: 1500px;
+  }
+
+  .control-frame {
+    background: rgba(255, 253, 247, 0.94);
+    border: 3.5px solid #ffd54f;
+    border-radius: 22px;
+    padding: 7px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(6px);
+  }
+
+  .grade-label {
+    font-weight: 700;
+    font-size: clamp(0.95rem, 1.3vw, 1.35rem);
+    color: #b71c1c;
+    white-space: nowrap;
+  }
+
+  .grade-btn {
+    font-family: 'Balsamiq Sans', cursive, sans-serif;
+    font-weight: 700;
+    font-size: clamp(0.9rem, 1.2vw, 1.25rem);
+    padding: 6px 16px;
+    border-radius: 14px;
+    border: 2.5px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .grade-btn:hover {
+    transform: translateY(-2px);
+    background: #e2e8f0;
+  }
+
+  .grade-btn.active {
+    background: linear-gradient(180deg, #ef5350 0%, #c62828 100%);
+    color: #fff;
+    border-color: #ffd54f;
+    box-shadow: 0 4px 10px rgba(198, 40, 40, 0.45);
+  }
+
+  .action-btn {
+    font-family: 'Balsamiq Sans', cursive, sans-serif;
+    font-weight: 700;
+    font-size: clamp(0.95rem, 1.25vw, 1.3rem);
+    padding: 8px 20px;
+    border-radius: 16px;
+    border: 3px solid #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+  }
+
+  .action-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+  }
+
+  .action-btn:active {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .btn-journey {
+    background: linear-gradient(180deg, #43a047 0%, #1b5e20 100%);
+    color: #fff;
+    border-color: #ffd54f;
+  }
+
+  .btn-sfx {
+    background: linear-gradient(180deg, #0288d1 0%, #01579b 100%);
+    color: #fff;
+  }
+
+  .btn-sfx.muted {
+    background: linear-gradient(180deg, #64748b 0%, #334155 100%);
+    opacity: 0.85;
+  }
+
+  .btn-hub {
+    background: linear-gradient(180deg, #f57c00 0%, #e65100 100%);
+    color: #fff;
+    border-color: #ffe082;
+  }
+
+  /* MAP PLAYFIELD (SCATTERED PATH + SANTA + QUIZ FINISH) */
+  .map-stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    margin: 0.5vh 0;
+  }
+
+  .path-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .path-line-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.38);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-dasharray: 18 16;
+  }
+
+  .path-line-active {
+    fill: none;
+    stroke: #ffd54f;
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-dasharray: 18 16;
+    filter: drop-shadow(0 0 8px rgba(255, 213, 79, 0.85));
+    animation: dashMove 22s linear infinite;
+  }
+
+  @keyframes dashMove {
+    to {
+      stroke-dashoffset: -1000;
+    }
+  }
+
+  /* NODE CARDS ON MAP */
+  .map-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+  }
+
+  .map-node:hover {
+    transform: translate(-50%, -54%) scale(1.08);
+    z-index: 12;
+  }
+
+  /* Start Zone (North Pole) */
+  .start-node {
+    left: 8%;
+    top: 66%;
+    cursor: pointer;
+  }
+
+  .start-badge {
+    background: linear-gradient(180deg, #d32f2f, #8e0000);
+    color: #fff;
+    border: 4px solid #ffd54f;
+    border-radius: 50%;
+    width: clamp(82px, 8vw, 120px);
+    height: clamp(82px, 8vw, 120px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 22px rgba(0,0,0,0.45);
+    text-align: center;
+    padding: 6px;
+  }
+
+  .start-badge span.icon {
+    font-size: clamp(1.7rem, 2.4vw, 2.5rem);
+    line-height: 1;
+  }
+
+  .start-badge span.lbl {
+    font-size: clamp(0.75rem, 0.95vw, 1rem);
+    font-weight: 700;
+    margin-top: 3px;
+    color: #ffe082;
+  }
+
+  /* Country Flag Nodes - Well-spaced so Germany and Quiz never overlap */
+  .flag-ring {
+    width: clamp(88px, 8.8vw, 130px);
+    height: clamp(88px, 8.8vw, 130px);
+    border-radius: 50%;
+    background: #ffffff;
+    border: 5px solid #ffd54f;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(211, 47, 47, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 8px;
+    position: relative;
+  }
+
+  .flag-ring img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+  }
+
+  .country-pill {
+    margin-top: 8px;
+    background: rgba(255, 253, 247, 0.96);
+    border: 3px solid #d32f2f;
+    border-radius: 16px;
+    padding: 4px 14px;
+    font-weight: 700;
+    font-size: clamp(0.95rem, 1.25vw, 1.35rem);
+    color: #1e293b;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-num {
+    background: #d32f2f;
+    color: #fff;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85em;
+  }
+
+  /* Greyed out state for Grade 1-2 / Grade 3-4 locked countries (still shown!) */
+  .map-node.locked-grey {
+    filter: grayscale(100%) brightness(0.82);
+    opacity: 0.78;
+  }
+
+  .map-node.locked-grey:hover {
+    transform: translate(-50%, -50%) scale(1.02);
+  }
+
+  .map-node.locked-grey .country-pill {
+    border-color: #64748b;
+    color: #475569;
+  }
+
+  .map-node.locked-grey .step-num {
+    background: #64748b;
+  }
+
+  .lock-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #334155;
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    z-index: 8;
+  }
+
+  .map-node.locked-grey .lock-badge {
+    display: flex;
+  }
+
+  .map-node.visited .flag-ring {
+    border-color: #4caf50;
+    box-shadow: 0 0 22px rgba(76, 175, 80, 0.9), 0 8px 20px rgba(0,0,0,0.4);
+  }
+
+  /* QUIZ FINISH LINE NODE - Aligned horizontally to the right of Germany with clear spacing */
+  .quiz-node {
+    left: 90.5%;
+    top: 56%;
+  }
+
+  .quiz-card-box {
+    background: linear-gradient(180deg, #fff8e1 0%, #ffecb3 100%);
+    border: 4.5px solid #ff6f00;
+    border-radius: 24px;
+    padding: 7px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 12px 26px rgba(0,0,0,0.48), 0 0 20px rgba(255, 193, 7, 0.75);
+    min-width: clamp(120px, 11.5vw, 170px);
+  }
+
+  .quiz-logo-img {
+    width: clamp(96px, 9.5vw, 145px);
+    height: auto;
+    max-height: 75px;
+    object-fit: contain;
+  }
+
+  .finish-banner {
+    background: repeating-linear-gradient(
+      90deg,
+      #111 0px,
+      #111 10px,
+      #fff 10px,
+      #fff 20px
+    );
+    height: 9px;
+    width: 100%;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    border: 1px solid #333;
+  }
+
+  .quiz-label {
+    font-weight: 700;
+    font-size: clamp(0.88rem, 1.1vw, 1.2rem);
+    color: #bf360c;
+    margin-top: 4px;
+    white-space: nowrap;
+  }
+
+  /* MOVING SANTA SLEIGH */
+  #santa-sleigh {
+    position: absolute;
+    left: 8%;
+    top: 54%;
+    transform: translate(-50%, -65%);
+    width: clamp(115px, 11.5vw, 178px);
+    z-index: 15;
+    pointer-events: none;
+    transition: left 1.25s cubic-bezier(0.25, 0.9, 0.35, 1), top 1.25s cubic-bezier(0.25, 0.9, 0.35, 1);
+    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55));
+  }
+
+  #santa-sleigh img {
+    width: 100%;
+    height: auto;
+    display: block;
+    animation: sleighHover 2.2s ease-in-out infinite;
+  }
+
+  @keyframes sleighHover {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-9px) rotate(2deg); }
+  }
+
+  /* BOTTOM TAGLINE BAR */
+  .bottom-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0 1vw;
+    z-index: 10;
+    gap: 15px;
+  }
+
+  .tagline-frame {
+    background: rgba(255, 253, 247, 0.95);
+    border: 3.5px solid #ffd54f;
+    border-radius: 22px;
+    padding: 9px 28px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .tagline-text {
+    font-family: 'Balsamiq Sans', cursive, sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.05rem, 1.65vw, 1.75rem);
+    color: #b71c1c;
+    letter-spacing: 0.3px;
+    margin: 0;
+  }
+
+  .teacher-credit {
+    position: fixed;
+    bottom: 8px;
+    right: 14px;
+    background: rgba(15, 23, 42, 0.75);
+    color: #ffd54f;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 213, 79, 0.5);
+    z-index: 11;
+  }
+
+  /* =========================================================
+     MODAL OVERLAYS (COUNTRY LEARNING WINDOW & QUIZ POPUP)
+     ========================================================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 20, 38, 0.82);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5vh 1.5vw;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* COUNTRY LEARNING WINDOW - ZERO SCROLL, FULL FIT IMAGE, BOARD PEN OFF BY DEFAULT */
+  .learning-window {
+    width: 96vw;
+    height: 94vh;
+    max-width: 1680px;
+    background: #fffdf7;
+    border: 6px solid #ffd54f;
+    border-radius: 30px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .lw-header {
+    background: linear-gradient(90deg, #b71c1c 0%, #d32f2f 50%, #1b5e20 100%);
+    color: #fff;
+    padding: 10px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 4px solid #ffd54f;
+    flex-shrink: 0;
+    height: 10.5vh;
+    min-height: 64px;
+  }
+
+  .lw-title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .lw-flag {
+    height: 6.5vh;
+    max-height: 54px;
+    width: auto;
+    border-radius: 10px;
+    border: 2.5px solid #fff;
+    background: #fff;
+  }
+
+  .lw-country-name {
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+    font-weight: 700;
+    text-shadow: 0 3px 6px rgba(0,0,0,0.4);
+  }
+
+  .lw-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .tool-btn {
+    font-family: 'Balsamiq Sans', cursive, sans-serif;
+    font-weight: 700;
+    font-size: clamp(0.9rem, 1.15vw, 1.15rem);
+    padding: 8px 15px;
+    border-radius: 14px;
+    border: 2.5px solid #fff;
+    cursor: pointer;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .tool-btn:hover {
+    background: rgba(255,255,255,0.35);
+  }
+
+  .tool-btn.pen-active {
+    background: #ffd54f;
+    color: #1e293b;
+    border-color: #b71c1c;
+    box-shadow: 0 0 12px #ffd54f;
+  }
+
+  .tool-btn.close-btn {
+    background: #ef4444;
+    border-color: #fff;
+  }
+
+  .pen-colors {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,0,0,0.35);
+    padding: 5px 10px;
+    border-radius: 14px;
+  }
+
+  .pen-colors.visible {
+    display: flex;
+  }
+
+  .color-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    cursor: pointer;
+  }
+
+  .color-dot.selected {
+    transform: scale(1.22);
+    box-shadow: 0 0 0 2px #ffd54f;
+  }
+
+  /* LEARNING WINDOW BODY: LEFT FULL-FIT IMAGE + RIGHT SCALED SENTENCE CAROUSEL */
+  .lw-body {
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    gap: 18px;
+    padding: 14px 20px;
+    overflow: hidden;
+    background: radial-gradient(circle at top right, #fff8e1, #fffdf7);
+  }
+
+  /* Drawing Board Canvas (Pointer-events: none when OFF) */
+  #board-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 25;
+    pointer-events: none;
+    cursor: crosshair;
+  }
+
+  #board-canvas.active {
+    pointer-events: auto;
+  }
+
+  /* Whole Image Container - Scaled to fit whole, NEVER cropped */
+  .lw-image-panel {
+    width: 100%;
+    height: 100%;
+    background: #f1f5f9;
+    border: 4px solid #cbd5e1;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.08);
+  }
+
+  .lw-scene-img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+  }
+
+  /* Right Panel: Maximized Sentence Presentation with Taiwanese Mandarin & < > */
+  .lw-content-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    overflow: hidden;
+    gap: 10px;
+  }
+
+  .lw-topic-badge {
+    align-self: flex-start;
+    background: #e8f5e9;
+    color: #1b5e20;
+    border: 2.5px solid #4caf50;
+    padding: 5px 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: clamp(0.95rem, 1.25vw, 1.3rem);
+    flex-shrink: 0;
+  }
+
+  .sentence-card {
+    flex: 1;
+    width: 100%;
+    background: #ffffff;
+    border: 4px solid #90caf9;
+    border-radius: 24px;
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.07);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .sentence-text {
+    font-family: 'Balsamiq Sans', cursive, sans-serif;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.28;
+    margin: 0;
+    width: 100%;
+    word-wrap: break-word;
+  }
+
+  .mandarin-divider {
+    width: 72%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #ffb74d, transparent);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .sentence-zh {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 700;
+    color: #b71c1c;
+    line-height: 1.35;
+    margin: 0;
+    width: 100%;
+    word-wrap: break-word;
+  }
+
+  .vocab-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .vocab-chip {
+    background: #fff3e0;
+    border: 2px solid #ffb74d;
+    color: #e65100;
+    font-weight: 700;
+    font-size: clamp(0.85rem, 1.05vw, 1.1rem);
+    padding: 4px 12px;
+    border-radius: 12px;
+  }
+
+  /* < and > Sentence Navigation Bar */
+  .sentence-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    background: #f8fafc;
+    border: 3px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 8px 14px;
+  }
+
+  .nav-arrow-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.2rem, 1.8vw, 1.8rem);
+    width: clamp(54px, 5vw, 72px);
+    height: clamp(44px, 4.5vw, 56px);
+    border-radius: 14px;
+    border: 3px solid #1d4ed8;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s ease;
+  }
+
+  .nav-arrow-btn:hover:not(:disabled) {
+    background: #1d4ed8;
+    transform: scale(1.06);
+  }
+
+  .nav-arrow-btn:disabled {
+    background: #cbd5e1;
+    border-color: #94a3b8;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+  .sentence-counter {
+    font-weight: 700;
+    font-size: clamp(1rem, 1.3vw, 1.35rem);
+    color: #334155;
+  }
+
+  .tts-btn {
+    font-family: 'Balsamiq Sans', cursive, sans-serif;
+    font-weight: 700;
+    font-size: clamp(0.95rem, 1.15vw, 1.2rem);
+    padding: 8px 16px;
+    border-radius: 14px;
+    border: 2.5px solid #2e7d32;
+    background: #4caf50;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .tts-btn:hover {
+    background: #388e3c;
+  }
+
+  /* =========================================================
+     CHRISTMAS MINI QUIZ MODAL (GRADES 3-6)
+     ========================================================= */
+  .quiz-window {
+    width: 94vw;
+    height: 92vh;
+    max-width: 1500px;
+    background: linear-gradient(180deg, #fffdf7 0%, #fff8e1 100%);
+    border: 6px solid #ff8f00;
+    border-radius: 30px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .qw-header {
+    background: linear-gradient(90deg, #e65100 0%, #f57c00 50%, #d32f2f 100%);
+    color: #fff;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 4px solid #ffd54f;
+    flex-shrink: 0;
+  }
+
+  .qw-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .qw-header-logo {
+    height: 62px;
+    width: auto;
+    object-fit: contain;
+    background: rgba(255,255,255,0.92);
+    padding: 4px 12px;
+    border-radius: 14px;
+  }
+
+  .qw-score-pill {
+    background: #fff;
+    color: #b71c1c;
+    font-weight: 700;
+    font-size: clamp(1rem, 1.3vw, 1.35rem);
+    padding: 6px 18px;
+    border-radius: 16px;
+    border: 3px solid #ffd54f;
+  }
+
+  .qw-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+  }
+
+  /* Quiz Mode Menu - Pure Image Covers */
+  .quiz-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    width: 100%;
+    max-width: 1360px;
+    height: 100%;
+    max-height: 68vh;
+    align-items: center;
+  }
+
+  .quiz-cover-card {
+    background: #ffffff;
+    border: 5px solid #ffb300;
+    border-radius: 28px;
+    padding: 10px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    max-height: 60vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .quiz-cover-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    border-color: #d32f2f;
+    box-shadow: 0 18px 36px rgba(211, 47, 47, 0.32);
+  }
+
+  .quiz-cover-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 20px;
+    display: block;
+  }
+
+  .quiz-cover-fallback {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.8rem;
+    color: #b71c1c;
+  }
+
+  /* Active Quiz Question Arena */
+  .quiz-arena {
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1320px;
+  }
+
+  .quiz-arena.active {
+    display: flex;
+  }
+
+  .qa-top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .qa-progress {
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: #e65100;
+    background: #fff3e0;
+    padding: 6px 16px;
+    border-radius: 14px;
+    border: 2px solid #ffb74d;
+  }
+
+  .qa-prompt-box {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin: 12px 0;
+    background: #fff;
+    border: 4px solid #90caf9;
+    border-radius: 24px;
+    padding: 16px 24px;
+    overflow: hidden;
+  }
+
+  .qa-visual {
+    height: 100%;
+    max-height: 36vh;
+    max-width: 44%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qa-visual img.scene-pic {
+    max-width: 100%;
+    max-height: 30vh;
+    object-fit: contain;
+    border-radius: 14px;
+    border: 3px solid #cbd5e1;
+  }
+
+  .qa-country-tag {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f1f5f9;
+    padding: 5px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+
+  .qa-country-tag img {
+    height: 26px;
+    width: auto;
+    border-radius: 4px;
+  }
+
+  .qa-question-text {
+    font-weight: 700;
+    font-size: clamp(1.25rem, 1.9vw, 2rem);
+    color: #1e293b;
+    text-align: center;
+    line-height: 1.35;
+  }
+
+  .qa-options-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .qa-opt-btn {
+    font-family: 'Balsamiq Sans', cursive, sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.05rem, 1.4vw, 1.45rem);
+    padding: 14px 20px;
+    border-radius: 18px;
+    border: 3.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    transition: all 0.18s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+
+  .qa-opt-btn:hover:not(:disabled) {
+    border-color: #2563eb;
+    background: #eff6ff;
+    transform: translateY(-2px);
+  }
+
+  .qa-opt-btn.correct {
+    background: #dcfce7 !important;
+    border-color: #16a34a !important;
+    color: #14532d !important;
+  }
+
+  .qa-opt-btn.wrong {
+    background: #fee2e2 !important;
+    border-color: #dc2626 !important;
+    color: #7f1d1d !important;
+  }
+
+  .qa-opt-btn img {
+    height: 32px;
+    width: auto;
+    border-radius: 6px;
+  }
+
+  .qa-feedback-bar {
+    width: 100%;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding: 0 10px;
+  }
+
+  .qa-feedback-msg {
+    font-weight: 700;
+    font-size: 1.3rem;
+  }
+
+  .next-q-btn {
+    font-family: 'Balsamiq Sans', cursive, sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    padding: 10px 26px;
+    border-radius: 16px;
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+    display: none;
+  }
+
+  .next-q-btn.visible {
+    display: inline-block;
+  }
+
+  .qm-play-btn {
+    background: linear-gradient(180deg, #43a047, #1b5e20);
+    color: #fff;
+    font-family: 'Balsamiq Sans', cursive, sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    padding: 10px 24px;
+    border-radius: 14px;
+    border: none;
+  }
+
+  /* Toast Notification */
+  .toast-banner {
+    position: fixed;
+    top: 24vh;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: rgba(15, 23, 42, 0.92);
+    color: #ffd54f;
+    border: 3px solid #ffd54f;
+    padding: 10px 24px;
+    border-radius: 18px;
+    font-weight: 700;
+    font-size: 1.15rem;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+  }
+
+  .toast-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- Exact Asset Filenames & Smart Folder Resolver -->
+<script>
+const ASSET_FOLDER = '09_INTERNATIONAL CONNECTION/';
+const ASSET_CANDIDATES = {
+  map_bg: ['bg_christmas_worldmap.jpg'],
+  logo: ['logo_christmas_around_the_world.png'],
+  santa: ['char_santa_riding_sleigh.png'],
+  quiz: ['quiz.png', 'logo_quiz.png'],
+  flag_philippines: ['flag_philippines.png', 'philippines_flag.png', 'ph_flag.png'],
+  flag_japan: ['flag_japan.png', 'japan_flag.png', 'jp_flag.png'],
+  flag_australia: ['flag_australia.png', 'australia_flag.png', 'au_flag.png'],
+  flag_germany: ['flag_germany.png', 'germany_flag.png', 'de_flag.png'],
+  scene_philippines: ['intl_philippines.jpg'],
+  scene_japan: ['intl_japan.jpg'],
+  scene_australia: ['intl_australia.jpg'],
+  scene_germany: ['intl_germany.jpg'],
+  thumb_qa: ['thumb_quiz_mini_qa.jpg'],
+  thumb_tf: ['thumb_quiz_true_or_false.jpg'],
+  thumb_look: ['thumb_quiz_look_and_choose.jpg']
+};
+
+function bindAssetWithFallback(imgEl, assetKey, onAllFail) {
+  const baseNames = ASSET_CANDIDATES[assetKey] || [assetKey];
+  const paths = [];
+  // 1. Direct relative path (when international.html is inside 09_INTERNATIONAL CONNECTION/)
+  baseNames.forEach(name => paths.push(name));
+  // 2. Subfolder path (when international.html is in root folder alongside 09_INTERNATIONAL CONNECTION/)
+  baseNames.forEach(name => paths.push(ASSET_FOLDER + name));
+
+  let idx = 0;
+  function tryNext() {
+    if (idx >= paths.length) {
+      if (typeof onAllFail === 'function') onAllFail();
+      return;
+    }
+    const candidate = paths[idx++];
+    imgEl.onerror = tryNext;
+    imgEl.src = candidate;
+  }
+  tryNext();
+}
+</script>
+
+<!-- Fullscreen World Map Background -->
+<img id="map-bg-img" alt="World Map Background">
+<div class="bg-overlay"></div>
+<canvas id="snow-canvas"></canvas>
+
+<div id="toast" class="toast-banner"></div>
+
+<div class="app-container">
+  <!-- TOP CENTER BIG TITLE LOGO + FRAMES BENEATH IT -->
+  <header class="top-header">
+    <div class="title-logo-wrapper">
+      <img id="main-title-logo" alt="Christmas Around the World" class="title-logo-img">
+      <div id="logo-fallback" class="logo-fallback">🎄 Christmas Around the World 🎅</div>
+    </div>
+
+    <!-- CONTROLS BENEATH TITLE LOGO -->
+    <div class="controls-bar">
+      <!-- Grade Level Frame -->
+      <div class="control-frame">
+        <span class="grade-label">🎓 Grade Level:</span>
+        <button class="grade-btn" data-grade="1-2" onclick="selectGrade('1-2')">Grade 1–2</button>
+        <button class="grade-btn" data-grade="3-4" onclick="selectGrade('3-4')">Grade 3–4</button>
+        <button class="grade-btn active" data-grade="5-6" onclick="selectGrade('5-6')">Grade 5–6</button>
+      </div>
+
+      <!-- Start Journey & SFX Frame -->
+      <div class="control-frame">
+        <button class="action-btn btn-journey" onclick="startJourney()">🛷 Start Journey</button>
+        <button id="sfx-toggle-btn" class="action-btn btn-sfx" onclick="toggleSfx()">🔊 SFX: ON</button>
+      </div>
+
+      <!-- Back to Main Hub Frame -->
+      <div class="control-frame">
+        <button class="action-btn btn-hub" onclick="backToMainHub()">🏠 Back to Main Hub</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SCATTERED MAP PATH STAGE -->
+  <main class="map-stage" id="map-stage">
+    <!-- Winding Path SVG connecting Start -> PH -> AU -> JP -> DE -> Quiz Finish -->
+    <svg class="path-svg" viewBox="0 0 1000 500" preserveAspectRatio="none">
+      <path class="path-line-bg" d="M 80 330 Q 160 120, 240 150 T 415 340 T 585 140 T 740 280 L 905 280" />
+      <path class="path-line-active" d="M 80 330 Q 160 120, 240 150 T 415 340 T 585 140 T 740 280 L 905 280" />
+    </svg>
+
+    <!-- SANTA START AREA -->
+    <div class="map-node start-node" onclick="moveSantaTo('start')" title="Santa's North Pole Start">
+      <div class="start-badge">
+        <span class="icon">🎅</span>
+        <span class="lbl">START</span>
+      </div>
+    </div>
+
+    <!-- COUNTRY 1: PHILIPPINES (Scattered Upper-Left) -->
+    <div class="map-node country-node" id="node-philippines" style="left: 24%; top: 30%;" onclick="handleCountryClick('philippines')">
+      <div class="flag-ring">
+        <span class="lock-badge">🔒</span>
+        <img id="img-flag-philippines" alt="Philippines Flag">
+      </div>
+      <div class="country-pill"><span class="step-num">1</span> Philippines</div>
+    </div>
+
+    <!-- COUNTRY 2: AUSTRALIA (Scattered Lower-Center-Left) -->
+    <div class="map-node country-node" id="node-australia" style="left: 41.5%; top: 68%;" onclick="handleCountryClick('australia')">
+      <div class="flag-ring">
+        <span class="lock-badge">🔒</span>
+        <img id="img-flag-australia" alt="Australia Flag">
+      </div>
+      <div class="country-pill"><span class="step-num">2</span> Australia</div>
+    </div>
+
+    <!-- COUNTRY 3: JAPAN (Scattered Upper-Center-Right) -->
+    <div class="map-node country-node" id="node-japan" style="left: 58.5%; top: 28%;" onclick="handleCountryClick('japan')">
+      <div class="flag-ring">
+        <span class="lock-badge">🔒</span>
+        <img id="img-flag-japan" alt="Japan Flag">
+      </div>
+      <div class="country-pill"><span class="step-num">3</span> Japan</div>
+    </div>
+
+    <!-- COUNTRY 4: GERMANY (Positioned at 74% with clear horizontal gap before Quiz at 90.5%) -->
+    <div class="map-node country-node" id="node-germany" style="left: 74%; top: 56%;" onclick="handleCountryClick('germany')">
+      <div class="flag-ring">
+        <span class="lock-badge">🔒</span>
+        <img id="img-flag-germany" alt="Germany Flag">
+      </div>
+      <div class="country-pill"><span class="step-num">4</span> Germany</div>
+    </div>
+
+    <!-- FINISH LINE: MINI QUIZ (Aligned horizontally next to Germany at 90.5% / 56%, zero overlap) -->
+    <div class="map-node quiz-node" id="node-quiz" onclick="handleQuizClick()">
+      <div class="quiz-card-box">
+        <div class="finish-banner"></div>
+        <img id="img-quiz-node" alt="Christmas Quiz" class="quiz-logo-img">
+        <div id="quiz-fallback-icon" style="display:none; font-size:2.4rem;">🏁🏆</div>
+        <div class="quiz-label">🏁 Mini Quiz Finish!</div>
+      </div>
+    </div>
+
+    <!-- MOVING SANTA ON SLEIGH -->
+    <div id="santa-sleigh">
+      <img id="img-santa-sleigh" alt="Santa on Sleigh">
+    </div>
+  </main>
+
+  <!-- BOTTOM TAGLINE FRAME -->
+  <footer class="bottom-footer">
+    <div class="tagline-frame">
+      <p class="tagline-text">"One World, Many Traditions, One Christmas Spirit!"</p>
+    </div>
+  </footer>
+</div>
+
+<div class="teacher-credit">Created by: Teacher Mikee "F.E.T"</div>
+
+<!-- =========================================================
+     COUNTRY LEARNING WINDOW MODAL
+     ========================================================= -->
+<div class="modal-backdrop" id="learning-modal">
+  <div class="learning-window">
+    <div class="lw-header">
+      <div class="lw-title-group">
+        <img id="lw-flag-img" src="" alt="Flag" class="lw-flag">
+        <span id="lw-country-title" class="lw-country-name">Country</span>
+      </div>
+
+      <div class="lw-toolbar">
+        <div class="pen-colors" id="pen-colors">
+          <div class="color-dot selected" style="background:#ef4444;" onclick="setPenColor('#ef4444', this)"></div>
+          <div class="color-dot" style="background:#2563eb;" onclick="setPenColor('#2563eb', this)"></div>
+          <div class="color-dot" style="background:#16a34a;" onclick="setPenColor('#16a34a', this)"></div>
+          <div class="color-dot" style="background:#f59e0b;" onclick="setPenColor('#f59e0b', this)"></div>
+          <button class="tool-btn" style="padding:4px 10px; font-size:0.9rem;" onclick="clearBoard()">🧽 Clear</button>
+        </div>
+        <button id="pen-toggle-btn" class="tool-btn" onclick="toggleBoardPen()">✏️ Board Pen: OFF</button>
+        <button class="tool-btn close-btn" onclick="closeLearningModal()">✖ Back to Map</button>
+      </div>
+    </div>
+
+    <div class="lw-body" id="lw-body">
+      <canvas id="board-canvas"></canvas>
+
+      <!-- Left: Whole Uncropped Scene Image -->
+      <div class="lw-image-panel">
+        <img id="lw-scene-img" src="" alt="Christmas Tradition" class="lw-scene-img">
+      </div>
+
+      <!-- Right: Maximized Scaled Sentence Presentation with Taiwanese Mandarin & < > -->
+      <div class="lw-content-panel">
+        <div class="lw-topic-badge" id="lw-topic-badge">🎄 Christmas Tradition</div>
+
+        <div class="sentence-card" id="sentence-card">
+          <p class="sentence-text" id="sentence-text"></p>
+          <div class="mandarin-divider"></div>
+          <p class="sentence-zh" id="sentence-zh"></p>
+        </div>
+
+        <div class="vocab-strip" id="vocab-strip"></div>
+
+        <div class="sentence-nav">
+          <button id="prev-sent-btn" class="nav-arrow-btn" onclick="changeSentence(-1)">&lt;</button>
+          <button class="tts-btn" onclick="speakCurrentSentence()">🔊 Listen</button>
+          <span class="sentence-counter" id="sentence-counter">1 / 3</span>
+          <button id="next-sent-btn" class="nav-arrow-btn" onclick="changeSentence(1)">&gt;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     CHRISTMAS MINI QUIZ MODAL (GRADES 3-6)
+     ========================================================= -->
+<div class="modal-backdrop" id="quiz-modal">
+  <div class="quiz-window">
+    <div class="qw-header">
+      <div class="qw-header-left">
+        <img id="qw-header-logo" alt="Quiz" class="qw-header-logo">
+        <h2 style="margin:0; font-family:'Fredoka',sans-serif; font-size:clamp(1.3rem,2vw,2rem);">🎄 Christmas Around the World Mini Quiz</h2>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="qw-score-pill" id="quiz-score-pill">⭐ Score: 0</div>
+        <button class="tool-btn close-btn" onclick="closeQuizModal()">✖ Back to Map</button>
+      </div>
+    </div>
+
+    <div class="qw-body">
+      <!-- MODE SELECTION MENU: IMAGE COVERS ONLY (NO TEXT BOXES) -->
+      <div id="quiz-menu" class="quiz-menu-grid">
+        <div class="quiz-cover-card" onclick="startQuizMode('qa')" title="1. Mini Q & A">
+          <img id="img-cover-qa" alt="Mini Q and A">
+          <div id="fallback-cover-qa" class="quiz-cover-fallback">❓<br>1. Mini Q &amp; A</div>
+        </div>
+
+        <div class="quiz-cover-card" onclick="startQuizMode('tf')" title="2. True or False">
+          <img id="img-cover-tf" alt="True or False">
+          <div id="fallback-cover-tf" class="quiz-cover-fallback">✅❌<br>2. True or False</div>
+        </div>
+
+        <div class="quiz-cover-card" onclick="startQuizMode('look')" title="3. Look and Choose">
+          <img id="img-cover-look" alt="Look and Choose">
+          <div id="fallback-cover-look" class="quiz-cover-fallback">🖼️🌍<br>3. Look and Choose</div>
+        </div>
+      </div>
+
+      <!-- ACTIVE QUESTION ARENA -->
+      <div id="quiz-arena" class="quiz-arena">
+        <div class="qa-top-bar">
+          <button class="tool-btn" style="background:#64748b; border-color:#fff;" onclick="showQuizMenu()">⬅ Choose Another Game</button>
+          <span class="qa-progress" id="qa-progress">Question 1 of 6</span>
+        </div>
+
+        <div class="qa-prompt-box" id="qa-prompt-box"></div>
+
+        <div class="qa-options-grid" id="qa-options-grid"></div>
+
+        <div class="qa-feedback-bar">
+          <span class="qa-feedback-msg" id="qa-feedback-msg"></span>
+          <button class="next-q-btn" id="next-q-btn" onclick="nextQuizQuestion()">Next Question ➡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   0. BIND ALL MAIN SCREEN & QUIZ COVER IMAGES USING SMART FOLDER RESOLVER
+   ========================================================================= */
+bindAssetWithFallback(document.getElementById('map-bg-img'), 'map_bg', () => {
+  document.getElementById('map-bg-img').style.display = 'none';
+});
+bindAssetWithFallback(document.getElementById('main-title-logo'), 'logo', () => {
+  document.getElementById('main-title-logo').style.display = 'none';
+  document.getElementById('logo-fallback').style.display = 'block';
+});
+bindAssetWithFallback(document.getElementById('img-santa-sleigh'), 'santa', () => {
+  document.getElementById('santa-sleigh').innerHTML = '<div style="font-size:4.5rem; text-align:center;">🎅🛷</div>';
+});
+bindAssetWithFallback(document.getElementById('img-quiz-node'), 'quiz', () => {
+  document.getElementById('img-quiz-node').style.display = 'none';
+  document.getElementById('quiz-fallback-icon').style.display = 'block';
+});
+bindAssetWithFallback(document.getElementById('qw-header-logo'), 'quiz', () => {
+  document.getElementById('qw-header-logo').style.display = 'none';
+});
+bindAssetWithFallback(document.getElementById('img-flag-philippines'), 'flag_philippines');
+bindAssetWithFallback(document.getElementById('img-flag-australia'), 'flag_australia');
+bindAssetWithFallback(document.getElementById('img-flag-japan'), 'flag_japan');
+bindAssetWithFallback(document.getElementById('img-flag-germany'), 'flag_germany');
+
+// Bind Quiz Cover Thumbnails (thumb_quiz_mini_qa.jpg, thumb_quiz_true_or_false.jpg, thumb_quiz_look_and_choose.jpg)
+bindAssetWithFallback(document.getElementById('img-cover-qa'), 'thumb_qa', () => {
+  document.getElementById('img-cover-qa').style.display = 'none';
+  document.getElementById('fallback-cover-qa').style.display = 'flex';
+});
+bindAssetWithFallback(document.getElementById('img-cover-tf'), 'thumb_tf', () => {
+  document.getElementById('img-cover-tf').style.display = 'none';
+  document.getElementById('fallback-cover-tf').style.display = 'flex';
+});
+bindAssetWithFallback(document.getElementById('img-cover-look'), 'thumb_look', () => {
+  document.getElementById('img-cover-look').style.display = 'none';
+  document.getElementById('fallback-cover-look').style.display = 'flex';
+});
+
+/* =========================================================================
+   1. CURRICULUM DATA (Exact Sentences + Taiwanese Mandarin Translations)
+   ========================================================================= */
+const COUNTRIES_DATA = {
+  philippines: {
+    id: 'philippines',
+    name: 'Philippines',
+    flagKey: 'flag_philippines',
+    sceneKey: 'scene_philippines',
+    coords: { left: '24%', top: '30%' },
+    topicByGrade: {
+      '1-2': 'Parol, Noche Buena & Christmas Carols',
+      '3-4': 'Parol (Star Lantern), Simbang Gabi & Noche Buena',
+      '5-6': 'Parol, Giant Lantern Festival & Noche Buena'
+    },
+    vocabByGrade: {
+      '1-2': ['Parol (星星燈籠)', 'Noche Buena (平安夜大餐)', 'Christmas Carols (聖誕頌歌)'],
+      '3-4': ['Parol (星星燈籠)', 'Simbang Gabi (夜間彌撒)', 'Noche Buena (平安夜大餐)'],
+      '5-6': ['Parol (星星燈籠)', 'Giant Lantern Festival (巨型燈籠節)', 'Noche Buena (平安夜大餐)', 'Simbang Gabi (夜間彌撒)']
+    },
+    sentencesByGrade: {
+      '1-2': [
+        {
+          en: 'In the Philippines, people hang a bright parol.',
+          zh: '在菲律賓，人們會掛起明亮的星星燈籠（Parol）。'
+        },
+        {
+          en: 'Families eat dinner together on Christmas eve. (Noche Buena)',
+          zh: '家人在平安夜會聚在一起吃晚餐（Noche Buena）。'
+        },
+        {
+          en: 'Children sing Christmas songs. (Christmas carols)',
+          zh: '小朋友們會唱聖誕歌曲（聖誕頌歌）。'
+        }
+      ],
+      '3-4': [
+        {
+          en: 'In the Philippines, people decorate their homes with star-shaped parols.',
+          zh: '在菲律賓，人們會用星形的聖誕燈籠（Parol）裝飾家裡。'
+        },
+        {
+          en: 'Families eat dinner together on Christmas. (Noche Buena)',
+          zh: '家人在聖誕夜會聚在一起享用豐盛的晚餐（Noche Buena）。'
+        },
+        {
+          en: 'Families goes to night church. (Simbang gabi)',
+          zh: '全家人會一起去教堂參加夜間彌撒（Simbang Gabi）。'
+        }
+      ],
+      '5-6': [
+        {
+          en: 'In the Philippines, communities celebrate with colorful parols and one of the longest Christmas seasons in the world.',
+          zh: '在菲律賓，社區會掛起五彩繽紛的星星燈籠（Parol），並慶祝世界上最長的聖誕節季之一。'
+        },
+        {
+          en: 'Families eat dinner together on Christmas. (Noche Buena)',
+          zh: '家人在聖誕夜會聚在一起享用豐盛的晚餐（Noche Buena）。'
+        },
+        {
+          en: 'Families goes to night church. (Simbang gabi)',
+          zh: '全家人會一起去教堂參加夜間彌撒（Simbang Gabi）。'
+        }
+      ]
+    }
+  },
+  australia: {
+    id: 'australia',
+    name: 'Australia',
+    flagKey: 'flag_australia',
+    sceneKey: 'scene_australia',
+    coords: { left: '41.5%', top: '68%' },
+    topicByGrade: {
+      '1-2': 'Summer Beach Christmas',
+      '3-4': 'Summer, Beach, Barbecue & Sunshine',
+      '5-6': 'Summer, Santa on a Surfboard & Beach Barbecue'
+    },
+    vocabByGrade: {
+      '1-2': ['Summer (夏天)', 'Beach (海灘)', 'Barbecue (烤肉)'],
+      '3-4': ['Summer (夏天)', 'Beach (海灘)', 'Barbecue (烤肉)', 'Sunshine (陽光)'],
+      '5-6': ['Summer (夏天)', 'Santa on a Surfboard (衝浪聖誕老公公)', 'Beach Barbecue (海灘烤肉)']
+    },
+    sentencesByGrade: {
+      '1-2': [
+        {
+          en: 'In Australia, Christmas is in summer!',
+          zh: '在澳洲，聖誕節是在夏天喔！'
+        }
+      ],
+      '3-4': [
+        {
+          en: 'In Australia, Christmas is in summer!',
+          zh: '在澳洲，聖誕節是在夏天喔！'
+        },
+        {
+          en: 'Many families celebrate on the beach and have a barbecue.',
+          zh: '許多家庭會在海灘上慶祝並舉辦烤肉派對。'
+        }
+      ],
+      '5-6': [
+        {
+          en: 'Because December is in summer in Australia, people often celebrate outdoors at the beach.',
+          zh: '因為十二月在澳洲正值夏天，人們經常在海灘的戶外慶祝聖誕節。'
+        }
+      ]
+    }
+  },
+  japan: {
+    id: 'japan',
+    name: 'Japan',
+    flagKey: 'flag_japan',
+    sceneKey: 'scene_japan',
+    coords: { left: '58.5%', top: '28%' },
+    topicByGrade: {
+      '1-2': 'Christmas Cake & Winter Lights',
+      '3-4': 'Christmas Cake & Winter Lights',
+      '5-6': 'Christmas Cake, Fried Chicken & Winter Lights'
+    },
+    vocabByGrade: {
+      '1-2': ['Christmas Cake (聖誕蛋糕)', 'Winter Lights (冬季燈飾)'],
+      '3-4': ['Christmas Cake (聖誕蛋糕)', 'Winter Lights (冬季燈飾)'],
+      '5-6': ['Christmas Cake (草莓海綿蛋糕)', 'Fried Chicken (炸雞)', 'Winter Lights (冬季燈飾)']
+    },
+    sentencesByGrade: {
+      '1-2': [
+        {
+          en: 'In Japan, many families enjoy strawberry Christmas cake and fried chicken while admiring bright city lights.',
+          zh: '在日本，許多家庭會一邊欣賞璀璨的城市燈飾，一邊享用草莓聖誕蛋糕和炸雞。'
+        }
+      ],
+      '3-4': [
+        {
+          en: 'In Japan, many families enjoy strawberry Christmas cake and fried chicken while admiring bright city lights.',
+          zh: '在日本，許多家庭會一邊欣賞璀璨的城市燈飾，一邊享用草莓聖誕蛋糕和炸雞。'
+        }
+      ],
+      '5-6': [
+        {
+          en: 'In Japan, many families enjoy strawberry Christmas cake and fried chicken while admiring bright city lights.',
+          zh: '在日本，許多家庭會一邊欣賞璀璨的城市燈飾，一邊享用草莓聖誕蛋糕和炸雞。'
+        }
+      ]
+    }
+  },
+  germany: {
+    id: 'germany',
+    name: 'Germany',
+    flagKey: 'flag_germany',
+    sceneKey: 'scene_germany',
+    coords: { left: '74%', top: '56%' },
+    topicByGrade: {
+      '1-2': 'Christmas Market & Gingerbread',
+      '3-4': 'Christmas Market & Gingerbread',
+      '5-6': 'Christmas Market, Advent Wreath, Gingerbread & Ornaments'
+    },
+    vocabByGrade: {
+      '1-2': ['Christmas Market (聖誕市集)', 'Gingerbread (薑餅)'],
+      '3-4': ['Christmas Market (聖誕市集)', 'Gingerbread (薑餅)'],
+      '5-6': ['Christmas Market (聖誕市集)', 'Advent Wreath (將臨期花環)', 'Gingerbread (薑餅)', 'Ornaments (聖誕吊飾)']
+    },
+    sentencesByGrade: {
+      '1-2': [
+        {
+          en: 'In Germany, towns set up festive Christmas markets with wooden stalls, gingerbread, and handmade ornaments.',
+          zh: '在德國，城鎮會搭起充滿節慶氣氛的聖誕市集，裡面有木造攤位、薑餅和手工聖誕吊飾。'
+        }
+      ],
+      '3-4': [
+        {
+          en: 'In Germany, towns set up festive Christmas markets with wooden stalls, gingerbread, and handmade ornaments.',
+          zh: '在德國，城鎮會搭起充滿節慶氣氛的聖誕市集，裡面有木造攤位、薑餅和手工聖誕吊飾。'
+        }
+      ],
+      '5-6': [
+        {
+          en: 'In Germany, towns set up festive Christmas markets with wooden stalls, gingerbread, and handmade ornaments.',
+          zh: '在德國，城鎮會搭起充滿節慶氣氛的聖誕市集，裡面有木造攤位、薑餅和手工聖誕吊飾。'
+        }
+      ]
+    }
+  }
+};
+
+const COUNTRY_ORDER = ['philippines', 'australia', 'japan', 'germany'];
+
+const GRADE_ALLOWED = {
+  '1-2': ['philippines'],
+  '3-4': ['philippines', 'australia'],
+  '5-6': ['philippines', 'australia', 'japan', 'germany']
+};
+
+/* =========================================================================
+   2. WEB AUDIO SYSTEM-GENERATED SFX (Button Clicks & Santa Moving Sleigh Bells)
+   ========================================================================= */
+let sfxEnabled = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContext();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function playClickSfx() {
+  if (!sfxEnabled) return;
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.exponentialRampToValueAtTime(980, now + 0.075);
+
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  } catch (e) {}
+}
+
+function playSantaMoveSfx() {
+  if (!sfxEnabled) return;
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    const bellNotes = [1318.5, 1568.0, 1760.0, 2093.0, 1568.0, 2093.0];
+    bellNotes.forEach((freq, idx) => {
+      const startTime = now + idx * 0.14;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.02, startTime + 0.18);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(0.16, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.24);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + 0.26);
+    });
+  } catch (e) {}
+}
+
+function playCorrectSfx() {
+  if (!sfxEnabled) return;
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, now + i * 0.08);
+      gain.gain.setValueAtTime(0.2, now + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.08);
+      osc.stop(now + i * 0.08 + 0.26);
+    });
+  } catch (e) {}
+}
+
+function playWrongSfx() {
+  if (!sfxEnabled) return;
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.linearRampToValueAtTime(165, now + 0.28);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.31);
+  } catch (e) {}
+}
+
+function toggleSfx() {
+  sfxEnabled = !sfxEnabled;
+  const btn = document.getElementById('sfx-toggle-btn');
+  if (sfxEnabled) {
+    btn.textContent = '🔊 SFX: ON';
+    btn.classList.remove('muted');
+    playClickSfx();
+  } else {
+    btn.textContent = '🔇 SFX: OFF';
+    btn.classList.add('muted');
+  }
+}
+
+/* =========================================================================
+   3. STATE, GRADE FILTERING & SANTA MOVEMENT ALONG THE PATH
+   ========================================================================= */
+let currentGrade = '5-6';
+let currentStopIndex = -1;
+let visitedCountries = new Set();
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function selectGrade(grade) {
+  playClickSfx();
+  currentGrade = grade;
+  document.querySelectorAll('.grade-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.grade === grade);
+  });
+  updateMapLockStates();
+  moveSantaTo('start', false);
+  currentStopIndex = -1;
+
+  if (grade === '1-2') {
+    showToast('Grade 1–2 Mode: Focus on the Philippines! Other flags stay visible in grey.');
+  } else if (grade === '3-4') {
+    showToast('Grade 3–4 Mode: Philippines & Australia + Mini Quiz unlocked!');
+  } else {
+    showToast('Grade 5–6 Mode: Philippines, Australia, Japan, Germany + Mini Quiz unlocked!');
+  }
+}
+
+function updateMapLockStates() {
+  const allowed = GRADE_ALLOWED[currentGrade];
+  COUNTRY_ORDER.forEach(cid => {
+    const node = document.getElementById('node-' + cid);
+    if (allowed.includes(cid)) {
+      node.classList.remove('locked-grey');
+    } else {
+      node.classList.add('locked-grey');
+    }
+  });
+
+  const quizNode = document.getElementById('node-quiz');
+  if (currentGrade === '1-2') {
+    quizNode.classList.add('locked-grey');
+  } else {
+    quizNode.classList.remove('locked-grey');
+  }
+}
+
+function moveSantaTo(target, withSfx = true) {
+  const santa = document.getElementById('santa-sleigh');
+  if (withSfx) playSantaMoveSfx();
+
+  if (target === 'start') {
+    santa.style.left = '8%';
+    santa.style.top = '54%';
+  } else if (target === 'quiz') {
+    santa.style.left = '90.5%';
+    santa.style.top = '43%';
+  } else if (COUNTRIES_DATA[target]) {
+    const c = COUNTRIES_DATA[target];
+    santa.style.left = c.coords.left;
+    santa.style.top = `calc(${c.coords.top} - 11%)`;
+  }
+}
+
+function startJourney() {
+  playClickSfx();
+  const allowed = GRADE_ALLOWED[currentGrade];
+  currentStopIndex++;
+
+  if (currentStopIndex < allowed.length) {
+    const nextCountryId = allowed[currentStopIndex];
+    moveSantaTo(nextCountryId, true);
+    setTimeout(() => {
+      openCountryModal(nextCountryId);
+    }, 950);
+  } else {
+    moveSantaTo('quiz', true);
+    if (currentGrade === '1-2') {
+      showToast('🎉 Hooray! Santa finished the Grade 1–2 journey!');
+      currentStopIndex = -1;
+    } else {
+      setTimeout(() => {
+        openQuizModal();
+      }, 950);
+      currentStopIndex = -1;
+    }
+  }
+}
+
+function handleCountryClick(countryId) {
+  playClickSfx();
+  const allowed = GRADE_ALLOWED[currentGrade];
+  if (!allowed.includes(countryId)) {
+    const reqGrade = countryId === 'australia' ? 'Grades 3–6' : 'Grades 5–6';
+    showToast(`🔒 ${COUNTRIES_DATA[countryId].name} is for ${reqGrade}! Select the Grade Level above.`);
+    return;
+  }
+  currentStopIndex = allowed.indexOf(countryId);
+  moveSantaTo(countryId, true);
+  setTimeout(() => {
+    openCountryModal(countryId);
+  }, 750);
+}
+
+function handleQuizClick() {
+  playClickSfx();
+  if (currentGrade === '1-2') {
+    showToast('🏁 Mini Quiz is for Grades 3 to 6! Switch Grade Level above to play.');
+    return;
+  }
+  moveSantaTo('quiz', true);
+  setTimeout(() => {
+    openQuizModal();
+  }, 750);
+}
+
+function backToMainHub() {
+  playClickSfx();
+  if (window.parent && window.parent !== window) {
+    try {
+      window.parent.postMessage({ type: 'CLOSE_INTERNATIONAL', action: 'returnToHub' }, '*');
+      if (typeof window.parent.closeModal === 'function') window.parent.closeModal();
+      if (typeof window.parent.goHome === 'function') window.parent.goHome();
+    } catch (e) {}
+  }
+
+  const currentPath = window.location.pathname.replace(/\\/g, '/');
+  if (currentPath.toLowerCase().includes('09_international')) {
+    window.location.href = '../08_MAIN_HUB/index.html';
+  } else {
+    window.location.href = '08_MAIN_HUB/index.html';
+  }
+}
+
+/* =========================================================================
+   4. COUNTRY LEARNING WINDOW (FULL IMAGE FIT, MAXIMIZED SCALED TEXT, < >)
+   ========================================================================= */
+let activeCountryId = null;
+let currentSentenceIdx = 0;
+let boardPenOn = false;
+let currentPenColor = '#ef4444';
+let isDrawing = false;
+
+function openCountryModal(countryId) {
+  activeCountryId = countryId;
+  currentSentenceIdx = 0;
+  visitedCountries.add(countryId);
+  document.getElementById('node-' + countryId).classList.add('visited');
+
+  const data = COUNTRIES_DATA[countryId];
+  bindAssetWithFallback(document.getElementById('lw-flag-img'), data.flagKey);
+  document.getElementById('lw-country-title').textContent = data.name;
+  bindAssetWithFallback(document.getElementById('lw-scene-img'), data.sceneKey);
+
+  const topic = (data.topicByGrade && data.topicByGrade[currentGrade]) || 'Christmas Tradition';
+  document.getElementById('lw-topic-badge').textContent = '🎄 ' + topic;
+
+  const vocabContainer = document.getElementById('vocab-strip');
+  vocabContainer.innerHTML = '';
+  const vocabList = (data.vocabByGrade && data.vocabByGrade[currentGrade]) || [];
+  vocabList.forEach(word => {
+    const chip = document.createElement('span');
+    chip.className = 'vocab-chip';
+    chip.textContent = '✨ ' + word;
+    vocabContainer.appendChild(chip);
+  });
+
+  setBoardPenState(false);
+
+  document.getElementById('learning-modal').classList.add('open');
+  renderSentence();
+  setTimeout(() => {
+    resizeBoardCanvas();
+    renderSentence();
+  }, 60);
+}
+
+function closeLearningModal() {
+  playClickSfx();
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  setBoardPenState(false);
+  document.getElementById('learning-modal').classList.remove('open');
+}
+
+function renderSentence() {
+  if (!activeCountryId) return;
+  const data = COUNTRIES_DATA[activeCountryId];
+  const sentences = data.sentencesByGrade[currentGrade] || data.sentencesByGrade['5-6'];
+  const total = sentences.length;
+  if (currentSentenceIdx >= total) currentSentenceIdx = 0;
+
+  const item = sentences[currentSentenceIdx];
+  const textEl = document.getElementById('sentence-text');
+  const zhEl = document.getElementById('sentence-zh');
+
+  textEl.textContent = item.en;
+  zhEl.textContent = item.zh;
+
+  // Dynamically scale both English and Taiwanese Mandarin font sizes up to occupy the entire text card without scrolling
+  scaleSentenceToFillBox(textEl, zhEl);
+
+  document.getElementById('sentence-counter').textContent = `${currentSentenceIdx + 1} / ${total}`;
+  const prevBtn = document.getElementById('prev-sent-btn');
+  const nextBtn = document.getElementById('next-sent-btn');
+
+  if (total <= 1) {
+    prevBtn.style.visibility = 'hidden';
+    nextBtn.style.visibility = 'hidden';
+  } else {
+    prevBtn.style.visibility = 'visible';
+    nextBtn.style.visibility = 'visible';
+    prevBtn.disabled = currentSentenceIdx === 0;
+    nextBtn.disabled = currentSentenceIdx === total - 1;
+  }
+}
+
+function scaleSentenceToFillBox(enEl, zhEl) {
+  const card = document.getElementById('sentence-card');
+  if (!card || card.clientHeight === 0) return;
+
+  // Binary search the largest font size that fits comfortably inside the sentence card with zero overflow
+  let low = 18;
+  let high = 84;
+  let best = 24;
+
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    enEl.style.fontSize = mid + 'px';
+    zhEl.style.fontSize = Math.round(mid * 0.88) + 'px';
+
+    if (card.scrollHeight <= card.clientHeight - 20 && card.scrollWidth <= card.clientWidth - 16) {
+      best = mid;
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+
+  enEl.style.fontSize = best + 'px';
+  zhEl.style.fontSize = Math.round(best * 0.88) + 'px';
+}
+
+function changeSentence(delta) {
+  playClickSfx();
+  const data = COUNTRIES_DATA[activeCountryId];
+  const sentences = data.sentencesByGrade[currentGrade] || data.sentencesByGrade['5-6'];
+  const nextIdx = currentSentenceIdx + delta;
+  if (nextIdx >= 0 && nextIdx < sentences.length) {
+    currentSentenceIdx = nextIdx;
+    renderSentence();
+  }
+}
+
+function speakCurrentSentence() {
+  playClickSfx();
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const text = document.getElementById('sentence-text').textContent;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 0.92;
+  utter.pitch = 1.05;
+  window.speechSynthesis.speak(utter);
+}
+
+/* BOARD PEN DRAWING LOGIC (Default OFF) */
+function setBoardPenState(state) {
+  boardPenOn = state;
+  const canvas = document.getElementById('board-canvas');
+  const btn = document.getElementById('pen-toggle-btn');
+  const colors = document.getElementById('pen-colors');
+
+  if (boardPenOn) {
+    canvas.classList.add('active');
+    btn.classList.add('pen-active');
+    btn.textContent = '✏️ Board Pen: ON';
+    colors.classList.add('visible');
+  } else {
+    canvas.classList.remove('active');
+    btn.classList.remove('pen-active');
+    btn.textContent = '✏️ Board Pen: OFF';
+    colors.classList.remove('visible');
+  }
+}
+
+function toggleBoardPen() {
+  playClickSfx();
+  setBoardPenState(!boardPenOn);
+}
+
+function setPenColor(color, dotEl) {
+  playClickSfx();
+  currentPenColor = color;
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+  dotEl.classList.add('selected');
+}
+
+function resizeBoardCanvas() {
+  const body = document.getElementById('lw-body');
+  const canvas = document.getElementById('board-canvas');
+  if (!body || !canvas) return;
+  canvas.width = body.clientWidth;
+  canvas.height = body.clientHeight;
+}
+
+function clearBoard() {
+  playClickSfx();
+  const canvas = document.getElementById('board-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+(function initBoardPenEvents() {
+  const canvas = document.getElementById('board-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+
+  function startDraw(e) {
+    if (!boardPenOn) return;
+    isDrawing = true;
+    const pos = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+    ctx.strokeStyle = currentPenColor;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  }
+
+  function moveDraw(e) {
+    if (!isDrawing || !boardPenOn) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+  }
+
+  function endDraw() {
+    isDrawing = false;
+  }
+
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', moveDraw);
+  window.addEventListener('mouseup', endDraw);
+
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', moveDraw, { passive: false });
+  window.addEventListener('touchend', endDraw);
+})();
+
+/* =========================================================================
+   5. MINI QUIZ ENGINE (GRADES 3-6, DATA STRICTLY FROM COUNTRIES_DATA)
+   ========================================================================= */
+let quizScore = 0;
+let quizQuestions = [];
+let quizIdx = 0;
+let quizAnswered = false;
+
+function openQuizModal() {
+  quizScore = 0;
+  updateQuizScorePill();
+  showQuizMenu();
+  document.getElementById('quiz-modal').classList.add('open');
+}
+
+function closeQuizModal() {
+  playClickSfx();
+  document.getElementById('quiz-modal').classList.remove('open');
+}
+
+function updateQuizScorePill() {
+  document.getElementById('quiz-score-pill').textContent = `⭐ Score: ${quizScore}`;
+}
+
+function showQuizMenu() {
+  playClickSfx();
+  document.getElementById('quiz-menu').style.display = 'grid';
+  document.getElementById('quiz-arena').classList.remove('active');
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function buildQuizQuestions(mode) {
+  const activeCountries = GRADE_ALLOWED[currentGrade] || COUNTRY_ORDER;
+
+  if (mode === 'qa') {
+    const pool = [
+      {
+        country: 'philippines',
+        q: 'In the Philippines, what star-shaped decorations do people hang in their homes?',
+        options: ['Parols (star lanterns)', 'Gingerbread', 'Strawberry cake', 'Surfboards'],
+        answer: 'Parols (star lanterns)'
+      },
+      {
+        country: 'philippines',
+        q: 'In the Philippines, what do families call their Christmas dinner together?',
+        options: ['Noche Buena', 'Simbang Gabi', 'Advent wreath', 'Barbecue'],
+        answer: 'Noche Buena'
+      },
+      {
+        country: 'philippines',
+        q: 'In the Philippines, what is Simbang Gabi?',
+        options: ['Night church', 'Beach barbecue', 'Christmas market', 'Winter lights'],
+        answer: 'Night church'
+      },
+      {
+        country: 'australia',
+        q: 'What season is Christmas in Australia?',
+        options: ['Summer', 'Winter', 'Autumn', 'Spring'],
+        answer: 'Summer'
+      },
+      {
+        country: 'australia',
+        q: 'Where do many Australian families celebrate Christmas and have a barbecue?',
+        options: ['On the beach', 'At a wooden stall', 'In the snow', 'At night church'],
+        answer: 'On the beach'
+      },
+      {
+        country: 'japan',
+        q: 'In Japan, what foods do many families enjoy while admiring bright city lights?',
+        options: ['Strawberry Christmas cake and fried chicken', 'Gingerbread and ornaments', 'Beach barbecue', 'Parol lanterns'],
+        answer: 'Strawberry Christmas cake and fried chicken'
+      },
+      {
+        country: 'germany',
+        q: 'In Germany, what do towns set up with wooden stalls, gingerbread, and handmade ornaments?',
+        options: ['Festive Christmas markets', 'Beach barbecues', 'Surfing contests', 'Giant star lantern festivals'],
+        answer: 'Festive Christmas markets'
+      }
+    ];
+    return shuffleArray(pool.filter(item => activeCountries.includes(item.country))).slice(0, 6);
+  }
+
+  if (mode === 'tf') {
+    const pool = [
+      {
+        country: 'philippines',
+        sentence: 'In the Philippines, people decorate their homes with star-shaped parols.',
+        zh: '在菲律賓，人們會用星形的聖誕燈籠（Parol）裝飾家裡。',
+        isTrue: true
+      },
+      {
+        country: 'philippines',
+        sentence: 'In the Philippines, Christmas is celebrated on the beach in summer.',
+        zh: '在菲律賓，聖誕節是在夏天的海灘上慶祝的。',
+        isTrue: false
+      },
+      {
+        country: 'australia',
+        sentence: 'In Australia, Christmas is in summer and many families have a barbecue on the beach.',
+        zh: '在澳洲，聖誕節是在夏天，許多家庭會在海灘上烤肉。',
+        isTrue: true
+      },
+      {
+        country: 'australia',
+        sentence: 'In Australia, towns set up snowy Christmas markets with wooden stalls.',
+        zh: '在澳洲，城鎮會搭起下雪的木造攤位聖誕市集。',
+        isTrue: false
+      },
+      {
+        country: 'japan',
+        sentence: 'In Japan, many families enjoy strawberry Christmas cake and fried chicken.',
+        zh: '在日本，許多家庭會享用草莓聖誕蛋糕和炸雞。',
+        isTrue: true
+      },
+      {
+        country: 'japan',
+        sentence: 'In Japan, families go to Simbang Gabi night church and hang parols.',
+        zh: '在日本，家人會去參加夜間彌撒並掛起星星燈籠。',
+        isTrue: false
+      },
+      {
+        country: 'germany',
+        sentence: 'In Germany, towns set up festive Christmas markets with gingerbread and handmade ornaments.',
+        zh: '在德國，城鎮會搭起有薑餅和手工吊飾的聖誕市集。',
+        isTrue: true
+      },
+      {
+        country: 'germany',
+        sentence: 'In Germany, Santa rides on a surfboard at the sunny beach.',
+        zh: '在德國，聖誕老公公會在陽光海灘上衝浪。',
+        isTrue: false
+      }
+    ];
+    return shuffleArray(pool.filter(item => activeCountries.includes(item.country))).slice(0, 6);
+  }
+
+  if (mode === 'look') {
+    const choicePool = activeCountries.length >= 2
+      ? activeCountries.map(id => COUNTRIES_DATA[id])
+      : COUNTRY_ORDER.map(id => COUNTRIES_DATA[id]);
+    const targetList = activeCountries.map(id => COUNTRIES_DATA[id]);
+    return shuffleArray(targetList).map(c => ({
+      country: c.id,
+      sceneKey: c.sceneKey,
+      answer: c.name,
+      choices: shuffleArray(choicePool)
+    }));
+  }
+  return [];
+}
+
+function startQuizMode(mode) {
+  playClickSfx();
+  window._currentQuizMode = mode;
+  quizQuestions = buildQuizQuestions(mode);
+  quizIdx = 0;
+  quizScore = 0;
+  updateQuizScorePill();
+
+  document.getElementById('quiz-menu').style.display = 'none';
+  document.getElementById('quiz-arena').classList.add('active');
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  quizAnswered = false;
+  const qData = quizQuestions[quizIdx];
+  const mode = window._currentQuizMode;
+
+  document.getElementById('qa-progress').textContent = `Question ${quizIdx + 1} of ${quizQuestions.length}`;
+  document.getElementById('qa-feedback-msg').textContent = '';
+  document.getElementById('next-q-btn').classList.remove('visible');
+
+  const promptBox = document.getElementById('qa-prompt-box');
+  const optionsGrid = document.getElementById('qa-options-grid');
+  optionsGrid.innerHTML = '';
+
+  if (mode === 'qa') {
+    const cInfo = COUNTRIES_DATA[qData.country];
+    promptBox.innerHTML = `
+      <div class="qa-visual">
+        <img id="qa-scene-pic" alt="${cInfo.name}" class="scene-pic">
+        <div class="qa-country-tag"><img id="qa-flag-pic" alt=""> ${cInfo.name}</div>
+      </div>
+      <div class="qa-question-text">${qData.q}</div>
+    `;
+    bindAssetWithFallback(document.getElementById('qa-scene-pic'), cInfo.sceneKey);
+    bindAssetWithFallback(document.getElementById('qa-flag-pic'), cInfo.flagKey);
+
+    shuffleArray(qData.options).forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'qa-opt-btn';
+      btn.textContent = opt;
+      btn.onclick = () => checkQuizAnswer(btn, opt === qData.answer, qData.answer);
+      optionsGrid.appendChild(btn);
+    });
+  } else if (mode === 'tf') {
+    const cInfo = COUNTRIES_DATA[qData.country];
+    promptBox.innerHTML = `
+      <div class="qa-visual">
+        <img id="qa-scene-pic" alt="${cInfo.name}" class="scene-pic">
+        <div class="qa-country-tag"><img id="qa-flag-pic" alt=""> ${cInfo.name}</div>
+      </div>
+      <div class="qa-question-text">
+        <div>“${qData.sentence}”</div>
+        <div style="font-family:'Noto Sans TC',sans-serif; color:#b71c1c; font-size:0.8em; margin-top:8px;">${qData.zh}</div>
+      </div>
+    `;
+    bindAssetWithFallback(document.getElementById('qa-scene-pic'), cInfo.sceneKey);
+    bindAssetWithFallback(document.getElementById('qa-flag-pic'), cInfo.flagKey);
+
+    [
+      { label: '✅ TRUE', val: true },
+      { label: '❌ FALSE', val: false }
+    ].forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'qa-opt-btn';
+      btn.style.fontSize = '1.6rem';
+      btn.textContent = item.label;
+      btn.onclick = () => checkQuizAnswer(btn, item.val === qData.isTrue, qData.isTrue ? 'TRUE' : 'FALSE');
+      optionsGrid.appendChild(btn);
+    });
+  } else if (mode === 'look') {
+    promptBox.innerHTML = `
+      <div class="qa-visual" style="max-width:55%;">
+        <img id="qa-scene-pic" alt="Guess Country" class="scene-pic">
+      </div>
+      <div class="qa-question-text">Look at the picture! Which country celebrates Christmas like this?</div>
+    `;
+    bindAssetWithFallback(document.getElementById('qa-scene-pic'), qData.sceneKey);
+
+    qData.choices.forEach(cObj => {
+      const btn = document.createElement('button');
+      btn.className = 'qa-opt-btn';
+      const flagImg = document.createElement('img');
+      flagImg.alt = cObj.name;
+      bindAssetWithFallback(flagImg, cObj.flagKey);
+      const span = document.createElement('span');
+      span.textContent = cObj.name;
+      btn.appendChild(flagImg);
+      btn.appendChild(span);
+      btn.onclick = () => checkQuizAnswer(btn, cObj.name === qData.answer, qData.answer);
+      optionsGrid.appendChild(btn);
+    });
+  }
+}
+
+function checkQuizAnswer(btnEl, isCorrect, correctLabel) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const allBtns = document.querySelectorAll('.qa-opt-btn');
+  allBtns.forEach(b => (b.disabled = true));
+
+  const fb = document.getElementById('qa-feedback-msg');
+  if (isCorrect) {
+    playCorrectSfx();
+    btnEl.classList.add('correct');
+    quizScore += 10;
+    updateQuizScorePill();
+    fb.style.color = '#15803d';
+    fb.textContent = '🎉 Awesome job! That is correct!';
+  } else {
+    playWrongSfx();
+    btnEl.classList.add('wrong');
+    allBtns.forEach(b => {
+      if (b.textContent.includes(correctLabel)) b.classList.add('correct');
+    });
+    fb.style.color = '#b91c1c';
+    fb.textContent = `❄️ Good try! The correct answer is: ${correctLabel}`;
+  }
+
+  const nextBtn = document.getElementById('next-q-btn');
+  nextBtn.textContent = quizIdx < quizQuestions.length - 1 ? 'Next Question ➡' : 'Finish Quiz 🏆';
+  nextBtn.classList.add('visible');
+}
+
+function nextQuizQuestion() {
+  playClickSfx();
+  quizIdx++;
+  if (quizIdx < quizQuestions.length) {
+    renderQuizQuestion();
+  } else {
+    const promptBox = document.getElementById('qa-prompt-box');
+    const optionsGrid = document.getElementById('qa-options-grid');
+    optionsGrid.innerHTML = '';
+    document.getElementById('next-q-btn').classList.remove('visible');
+    document.getElementById('qa-feedback-msg').textContent = '';
+    playCorrectSfx();
+    promptBox.innerHTML = `
+      <div style="text-align:center;">
+        <div style="font-size:3.5rem;">🏆🎅🎄</div>
+        <h2 style="font-family:'Fredoka',sans-serif; color:#b71c1c; font-size:2.2rem; margin:8px 0;">Quiz Complete!</h2>
+        <p style="font-size:1.5rem; font-weight:700; color:#1e293b;">Final Score: ${quizScore} / ${quizQuestions.length * 10}</p>
+        <button class="qm-play-btn" style="margin-top:10px; cursor:pointer;" onclick="showQuizMenu()">Play Another Quiz Game 🔄</button>
+      </div>
+    `;
+  }
+}
+
+/* =========================================================================
+   6. GENTLE SNOWFALL ANIMATION & INITIALIZATION
+   ========================================================================= */
+(function initSnow() {
+  const canvas = document.getElementById('snow-canvas');
+  const ctx = canvas.getContext('2d');
+  let flakes = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', () => {
+    resize();
+    if (document.getElementById('learning-modal').classList.contains('open')) {
+      resizeBoardCanvas();
+      renderSentence();
+    }
+  });
+  resize();
+
+  for (let i = 0; i < 65; i++) {
+    flakes.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 3.2 + 1.2,
+      d: Math.random() * 0.9 + 0.35
+    });
+  }
+
+  function drawSnow() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.beginPath();
+    for (let f of flakes) {
+      ctx.moveTo(f.x, f.y);
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    for (let f of flakes) {
+      f.y += f.d;
+      f.x += Math.sin(f.y * 0.012) * 0.4;
+      if (f.y > canvas.height) {
+        f.y = -5;
+        f.x = Math.random() * canvas.width;
+      }
+    }
+    requestAnimationFrame(drawSnow);
+  }
+  drawSnow();
+})();
+
+// Initialize map state on load
+updateMapLockStates();
+moveSantaTo('start', false);
+</script>
+</body>
+</html>

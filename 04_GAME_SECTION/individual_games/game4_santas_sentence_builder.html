@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Santa's Sentence Builder – Christmas Wonderland</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=Lilita+One&display=swap" rel="stylesheet" />
+
+  <!-- Shared Hub Data -->
+  <script src="../../06_SHARED_DATA/shared-data.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & SMART BOARD RESPONSIVE SCALING
+       ========================================================================== */
+    :root {
+      --cw-red: #c92a2a;
+      --cw-red-dark: #961b1b;
+      --cw-red-light: #ff6b6b;
+      --cw-green: #1e6b3a;
+      --cw-green-dark: #124725;
+      --cw-green-light: #40c057;
+      --cw-gold: #f59f00;
+      --cw-gold-light: #ffe066;
+      --cw-gold-dark: #b87400;
+      --cw-ice: #3bc9db;
+      --cw-cream: #fff9eb;
+      --cw-night: #0f2236;
+      --cw-ink: #2b2118;
+      --cw-muted: #5c4d3c;
+
+      --font-title: "Lilita One", "Comic Sans MS", cursive, sans-serif;
+      --font-body: "Balsamiq Sans", "Comic Sans MS", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      color: var(--cw-ink);
+      background: #102a45;
+      touch-action: manipulation;
+    }
+
+    /* ==========================================================================
+       2. SCENE BACKGROUND & TOP HUD BAR
+       ========================================================================== */
+    .game-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      filter: brightness(0.93);
+    }
+
+    .scene-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at center, rgba(10, 22, 40, 0.08) 30%, rgba(8, 18, 34, 0.45) 100%);
+      pointer-events: none;
+    }
+
+    .top-hud {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(6px, 0.9vw, 12px);
+      padding: clamp(7px, 1vh, 12px) clamp(12px, 1.8vw, 24px);
+      background: linear-gradient(180deg, rgba(15, 34, 54, 0.95) 0%, rgba(15, 34, 54, 0.84) 100%);
+      border-bottom: clamp(3px, 0.35vh, 4px) solid var(--cw-gold);
+      flex-shrink: 0;
+      min-height: clamp(54px, 7vh, 72px);
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: clamp(6px, 0.8vw, 10px);
+      flex-wrap: wrap;
+    }
+
+    .hud-title-badge {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: linear-gradient(180deg, #fffdf7 0%, #f5e6c4 100%);
+      border: 3px solid var(--cw-gold);
+      border-radius: 999px;
+      padding: 4px 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .hud-title-badge img {
+      height: clamp(28px, 4vh, 42px);
+      width: auto;
+      object-fit: contain;
+    }
+
+    .hud-title-badge span {
+      font-family: var(--font-title);
+      font-size: clamp(0.95rem, 1.5vw, 1.4rem);
+      color: var(--cw-red);
+      letter-spacing: 0.3px;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 2px solid var(--cw-gold-light);
+      color: #fff;
+      font-weight: 700;
+      font-size: clamp(0.84rem, 1.2vw, 1.08rem);
+      padding: 5px 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       3. BUTTONS
+       ========================================================================== */
+    .btn {
+      font-family: var(--font-body);
+      font-weight: 700;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, filter 0.12s ease;
+      line-height: 1.1;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.05);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .btn-hud {
+      background: linear-gradient(180deg, #fffdf7 0%, #f3e4c3 100%);
+      color: var(--cw-ink);
+      border: 2.5px solid var(--cw-gold);
+      padding: 6px 13px;
+      font-size: clamp(0.82rem, 1.15vw, 1.02rem);
+      box-shadow: 0 3px 0 var(--cw-gold-dark);
+      min-height: clamp(36px, 4.5vh, 44px);
+    }
+
+    .btn-hud.active-on {
+      background: linear-gradient(180deg, #40c057 0%, var(--cw-green) 100%);
+      color: #fff;
+      border-color: var(--cw-gold-light);
+      box-shadow: 0 3px 0 var(--cw-green-dark);
+    }
+
+    .btn-hud-games {
+      background: linear-gradient(180deg, #4dabf7 0%, #1c7ed6 100%);
+      color: #fff;
+      border: 2.5px solid var(--cw-gold-light);
+      padding: 6px 13px;
+      font-size: clamp(0.82rem, 1.15vw, 1.02rem);
+      box-shadow: 0 3px 0 #1864ab;
+      min-height: clamp(36px, 4.5vh, 44px);
+    }
+
+    .btn-hud-exit {
+      background: linear-gradient(180deg, #ff6b6b 0%, var(--cw-red) 100%);
+      color: #fff;
+      border: 2.5px solid var(--cw-gold-light);
+      padding: 6px 13px;
+      font-size: clamp(0.82rem, 1.15vw, 1.02rem);
+      box-shadow: 0 3px 0 var(--cw-red-dark);
+      min-height: clamp(36px, 4.5vh, 44px);
+    }
+
+    /* ==========================================================================
+       4. MAIN START SCREEN (MOVED HIGHER UPWARD SO NOTHING SITS TOO LOW)
+       ========================================================================== */
+    .stage-container {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: clamp(6px, 1vh, 14px) clamp(12px, 2vw, 28px) clamp(12px, 2vh, 24px);
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .start-layout {
+      width: 100%;
+      max-width: 1400px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: clamp(10px, 1.5vh, 16px);
+      padding-top: clamp(0px, 0.4vh, 6px);
+    }
+
+    .start-logo-wrap {
+      flex: 0 1 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .start-logo {
+      max-width: clamp(270px, 38vw, 500px);
+      max-height: clamp(125px, 22vh, 220px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.48));
+    }
+
+    .how-to-play-bar {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(255, 253, 247, 0.97) 0%, rgba(255, 245, 224, 0.97) 100%);
+      border: 4px solid var(--cw-gold);
+      border-radius: 24px;
+      padding: clamp(10px, 1.4vh, 16px) clamp(18px, 2.8vw, 34px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      font-size: clamp(0.95rem, 1.42vw, 1.28rem);
+      font-weight: 700;
+      color: var(--cw-ink);
+      line-height: 1.32;
+      flex-shrink: 0;
+    }
+
+    .controls-row {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .selector-panel {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(255, 253, 247, 0.97) 0%, rgba(255, 245, 224, 0.97) 100%);
+      border: 4px solid var(--cw-gold);
+      border-radius: 24px;
+      padding: clamp(9px, 1.3vh, 15px) clamp(16px, 2vw, 28px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .selector-panel label {
+      font-family: var(--font-title);
+      font-size: clamp(1.02rem, 1.45vw, 1.35rem);
+      color: var(--cw-red);
+      letter-spacing: 0.4px;
+    }
+
+    .pill-group-horizontal {
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(8px, 1.2vw, 16px);
+    }
+
+    .choice-chip {
+      border: 3px solid var(--cw-green);
+      background: #fff;
+      color: var(--cw-green-dark);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: clamp(0.92rem, 1.35vw, 1.2rem);
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 1 1 0;
+      max-width: 220px;
+      text-align: center;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .choice-chip.selected {
+      background: var(--cw-green);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(30, 107, 58, 0.35);
+      transform: scale(1.03);
+    }
+
+    .mode-launch-row {
+      width: 100%;
+      max-width: 1160px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(18px, 4vw, 56px);
+      flex-shrink: 0;
+    }
+
+    .btn-launch-mode {
+      min-height: clamp(64px, 8.8vh, 88px);
+      padding: 11px 24px;
+      font-family: var(--font-title);
+      font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+      letter-spacing: 0.5px;
+      border: 4px solid var(--cw-gold-light);
+      color: #fff;
+      flex-direction: column;
+      gap: 4px;
+      border-radius: 26px;
+    }
+
+    .btn-launch-mode small {
+      font-family: var(--font-body);
+      font-size: clamp(0.84rem, 1.15vw, 1.02rem);
+      font-weight: 700;
+      opacity: 0.95;
+    }
+
+    .btn-single {
+      background: linear-gradient(180deg, #ff5959 0%, var(--cw-red) 100%);
+      box-shadow: 0 7px 0 var(--cw-red-dark), 0 14px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-team {
+      background: linear-gradient(180deg, #37b24d 0%, var(--cw-green) 100%);
+      box-shadow: 0 7px 0 var(--cw-green-dark), 0 14px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ==========================================================================
+       5. GAME BOARDS (SINGLE PLAYER & INDEPENDENT TEAM SPLIT SCREEN)
+       ========================================================================== */
+    .single-stage {
+      width: 100%;
+      max-width: 1380px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .team-split-stage {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(10px, 1.4vw, 20px);
+    }
+
+    .player-board {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(255, 253, 247, 0.96) 0%, rgba(255, 248, 231, 0.96) 100%);
+      border: clamp(4px, 0.45vh, 6px) solid var(--cw-gold);
+      border-radius: 26px;
+      padding: clamp(8px, 1.2vh, 14px) clamp(10px, 1.4vw, 18px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(6px, 0.95vh, 11px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .player-board.team-1 { border-color: #ff6b6b; }
+    .player-board.team-2 { border-color: #40c057; }
+
+    .board-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .team-badge {
+      font-family: var(--font-title);
+      font-size: clamp(0.95rem, 1.5vw, 1.38rem);
+      padding: 4px 14px;
+      border-radius: 999px;
+      color: #fff;
+    }
+
+    .team-1 .team-badge { background: var(--cw-red); border: 2px solid var(--cw-gold-light); }
+    .team-2 .team-badge { background: var(--cw-green); border: 2px solid var(--cw-gold-light); }
+    .single-board .team-badge { background: var(--cw-night); border: 2px solid var(--cw-gold); color: var(--cw-gold-light); }
+
+    .round-progress-pill {
+      background: #e7f5ff;
+      border: 2px solid #339af0;
+      color: #1864ab;
+      font-weight: 700;
+      font-size: clamp(0.78rem, 1.05vw, 0.96rem);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .board-timer-pill {
+      background: var(--cw-red);
+      border: 2.5px solid var(--cw-gold-light);
+      color: #fff;
+      font-family: var(--font-title);
+      font-size: clamp(0.98rem, 1.55vw, 1.4rem);
+      padding: 4px 13px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+    }
+
+    .board-timer-pill.memo-phase {
+      background: #1c7ed6;
+    }
+
+    .board-timer-pill.urgent {
+      animation: pulseUrgent 0.5s infinite alternate;
+      background: #e03131;
+    }
+
+    @keyframes pulseUrgent {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .score-pill {
+      background: #fff3bf;
+      border: 3px solid var(--cw-gold-dark);
+      color: var(--cw-ink);
+      font-family: var(--font-title);
+      font-size: clamp(1rem, 1.6vw, 1.45rem);
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       6. PHASE 1: 10-SECOND MEMORIZATION VIEW + "BUILD" EARLY-START BUTTON
+       ========================================================================== */
+    .memorize-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1.4vh, 16px);
+      padding: 4px;
+    }
+
+    .memorize-banner {
+      background: #fff3bf;
+      border: 3px solid var(--cw-gold-dark);
+      color: var(--cw-red-dark);
+      font-family: var(--font-title);
+      font-size: clamp(1rem, 1.65vw, 1.45rem);
+      padding: 6px 22px;
+      border-radius: 999px;
+    }
+
+    .memorize-img-box {
+      flex: 1;
+      min-height: 0;
+      max-height: 48%;
+      aspect-ratio: 4 / 3;
+      border: 5px solid var(--cw-gold);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+      background: #ffffff;
+    }
+
+    .memorize-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .memorize-sentence-card {
+      width: 100%;
+      max-width: 94%;
+      background: #fff;
+      border: 4px solid var(--cw-green);
+      border-radius: 22px;
+      padding: clamp(10px, 1.5vh, 18px) clamp(16px, 2.2vw, 26px);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: clamp(1.25rem, 2.2vw, 2rem);
+      color: var(--cw-ink);
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .team-split-stage .memorize-sentence-card {
+      font-size: clamp(1rem, 1.6vw, 1.45rem);
+    }
+
+    .btn-listen-mini {
+      background: #ffd43b;
+      border: 2.5px solid var(--cw-gold-dark);
+      border-radius: 50%;
+      width: clamp(40px, 4.6vh, 50px);
+      height: clamp(40px, 4.6vh, 50px);
+      font-size: 1.3rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-build-now {
+      min-width: clamp(190px, 22vw, 280px);
+      min-height: clamp(46px, 6.2vh, 58px);
+      background: linear-gradient(180deg, #40c057 0%, var(--cw-green) 100%);
+      border: 4px solid var(--cw-gold-light);
+      color: #fff;
+      font-family: var(--font-title);
+      font-size: clamp(1.2rem, 1.85vw, 1.65rem);
+      letter-spacing: 0.6px;
+      box-shadow: 0 5px 0 var(--cw-green-dark), 0 10px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ==========================================================================
+       7. PHASE 2: WHOLE UNCROPPED 3 PICTURES + RECTANGULAR ANSWER + BIGGER JUMBLED WORDS
+       ========================================================================== */
+    .build-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(6px, 0.95vh, 12px);
+    }
+
+    /* 3 Picture Cards Row - WHOLE UNCROPED DISPLAY (object-fit: contain) */
+    .three-pics-row {
+      width: 100%;
+      height: 31%;
+      min-height: 110px;
+      max-height: 215px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(8px, 1.3vw, 18px);
+      flex-shrink: 0;
+    }
+
+    .pic-choice-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      border: 4px solid #adb5bd;
+      background: #ffffff;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: not-allowed;
+      filter: grayscale(100%) brightness(0.84);
+      opacity: 0.78;
+      transition: transform 0.25s ease, filter 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .pic-choice-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    /* Sentence built correctly -> 3 pictures unlock, become colored & glow! */
+    .pic-choice-card.unlocked-glow {
+      cursor: pointer;
+      filter: none;
+      opacity: 1;
+      border-color: var(--cw-gold);
+      box-shadow: 0 0 16px rgba(255, 212, 59, 0.9), 0 6px 14px rgba(0, 0, 0, 0.25);
+      animation: picReadyPulse 1.1s infinite alternate ease-in-out;
+    }
+
+    @keyframes picReadyPulse {
+      from { transform: scale(1); box-shadow: 0 0 12px rgba(245, 159, 0, 0.7); }
+      to { transform: scale(1.02); box-shadow: 0 0 24px rgba(64, 192, 87, 0.95); }
+    }
+
+    /* Correct picture selected -> Zoom in and glow! */
+    .pic-choice-card.correct-zoom-glow {
+      animation: none !important;
+      filter: none !important;
+      opacity: 1 !important;
+      z-index: 10;
+      transform: scale(1.06);
+      border-color: var(--cw-green-light) !important;
+      border-width: 5px;
+      box-shadow:
+        0 0 20px #ffe066,
+        0 0 38px #40c057,
+        0 10px 24px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    /* Wrong picture cards turn grey again */
+    .pic-choice-card.wrong-re-grey {
+      animation: none !important;
+      filter: grayscale(100%) brightness(0.76) !important;
+      opacity: 0.65 !important;
+      border-color: #adb5bd !important;
+      box-shadow: none !important;
+      transform: scale(0.97);
+    }
+
+    /* Rectangular Answer Space beneath the 3 picture cards */
+    .answer-tray-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .answer-tray-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .phase-hint-label {
+      font-size: clamp(0.84rem, 1.15vw, 1.04rem);
+      font-weight: 700;
+      color: var(--cw-green-dark);
+    }
+
+    .tray-action-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-tray-ctrl {
+      padding: 5px 14px;
+      font-family: var(--font-body);
+      font-size: clamp(0.82rem, 1.1vw, 0.98rem);
+      border-radius: 999px;
+      border: 2.5px solid var(--cw-gold-dark);
+      background: #fff3bf;
+      color: var(--cw-ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-tray-ctrl.clear-btn {
+      background: #ffe3e3;
+      border-color: var(--cw-red);
+      color: var(--cw-red-dark);
+    }
+
+    .btn-tray-ctrl:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .rectangular-answer-space {
+      width: 100%;
+      min-height: clamp(62px, 9.2vh, 88px);
+      background: #ffffff;
+      border: 4px dashed var(--cw-green);
+      border-radius: 18px;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(7px, 0.9vw, 12px);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.08);
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .rectangular-answer-space.sentence-verified {
+      border-style: solid;
+      border-color: var(--cw-green-light);
+      background: #ebfbee;
+    }
+
+    .rectangular-answer-space.wrong-order-shake {
+      animation: wrongShake 0.38s ease;
+      border-color: #fa5252;
+      background: #fff5f5;
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .answer-placeholder-text {
+      color: #adb5bd;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+    }
+
+    /* Mixed-Up Word Cards beneath the answer space - BIGGER CARDS & BALSAMIQ SANS FONT */
+    .jumble-words-area {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: clamp(86px, 14vh, 165px);
+      background: rgba(255, 243, 191, 0.6);
+      border: 3px solid rgba(245, 159, 0, 0.65);
+      border-radius: 20px;
+      padding: clamp(10px, 1.4vh, 18px) clamp(12px, 1.6vw, 22px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      align-content: center;
+      gap: clamp(10px, 1.25vw, 18px);
+    }
+
+    .word-token-card {
+      font-family: "Balsamiq Sans", var(--font-body), sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.28rem, 2.05vw, 1.88rem);
+      padding: clamp(9px, 1.3vh, 15px) clamp(16px, 2vw, 28px);
+      background: linear-gradient(180deg, #ffffff 0%, #fff3bf 100%);
+      border: 3.5px solid var(--cw-gold-dark);
+      border-radius: 16px;
+      color: var(--cw-ink);
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--cw-gold-dark);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      line-height: 1.15;
+    }
+
+    .team-split-stage .word-token-card {
+      font-size: clamp(1.08rem, 1.55vw, 1.48rem);
+      padding: clamp(7px, 1vh, 12px) clamp(12px, 1.4vw, 20px);
+    }
+
+    .word-token-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .word-token-card.in-answer {
+      background: linear-gradient(180deg, #40c057 0%, var(--cw-green) 100%);
+      border-color: var(--cw-green-dark);
+      color: #fff;
+      box-shadow: 0 5px 0 var(--cw-green-dark);
+    }
+
+    .word-token-card.used-placeholder {
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    /* Next Button below the jumble area (Single Player) */
+    .below-jumble-bar {
+      width: 100%;
+      min-height: clamp(44px, 6vh, 56px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-next-below-jumble {
+      min-width: clamp(220px, 28vw, 340px);
+      min-height: clamp(44px, 6vh, 56px);
+      background: linear-gradient(180deg, #40c057 0%, var(--cw-green) 100%);
+      border: 4px solid var(--cw-gold-light);
+      color: #fff;
+      font-family: var(--font-title);
+      font-size: clamp(1.15rem, 1.8vw, 1.55rem);
+      letter-spacing: 0.6px;
+      box-shadow: 0 5px 0 var(--cw-green-dark), 0 10px 20px rgba(0, 0, 0, 0.25);
+      animation: popInBtn 0.24s ease-out;
+    }
+
+    @keyframes popInBtn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ==========================================================================
+       8. OVERLAYS: "HO-HO-HERE WE GO!", "FREEZE, ELVES!", "OOPS! A LITTLE CHRISTMAS MISS!" & CHRISTMAS BALLS
+       ========================================================================== */
+    .board-freeze-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(11, 114, 133, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: #fff;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .board-freeze-overlay.visible {
+      display: flex;
+    }
+
+    .board-freeze-overlay h2 {
+      font-family: var(--font-title);
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      color: #e3fafc;
+      text-shadow: 0 5px 0 #0b7285;
+      margin-bottom: 8px;
+    }
+
+    .board-freeze-overlay p {
+      font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+      font-weight: 700;
+      color: var(--cw-gold-light);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(8, 18, 34, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 600px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--cw-cream) 100%);
+      border: 6px solid var(--cw-gold);
+      border-radius: 32px;
+      padding: clamp(18px, 2.8vh, 30px);
+      text-align: center;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .modal-card h2 {
+      font-family: var(--font-title);
+      font-size: clamp(1.6rem, 3vw, 2.35rem);
+      color: var(--cw-red);
+      line-height: 1.12;
+    }
+
+    /* 3 Christmas Balls (Ornaments) Reward Picker */
+    .balls-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .xmas-ball-btn {
+      background: linear-gradient(180deg, #fff9eb 0%, #f3e4c3 100%);
+      border: 4px solid var(--cw-gold-dark);
+      border-radius: 24px;
+      padding: 14px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 0 var(--cw-gold-dark);
+      transition: transform 0.15s ease;
+      min-height: 146px;
+    }
+
+    .xmas-ball-btn:hover:not(:disabled) {
+      transform: translateY(-5px) scale(1.04);
+    }
+
+    .ornament-sphere {
+      position: relative;
+      width: clamp(64px, 8vw, 84px);
+      height: clamp(64px, 8vw, 84px);
+      border-radius: 50%;
+      border: 3px solid var(--cw-gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: inset -8px -8px 16px rgba(0, 0, 0, 0.25), 0 6px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .ornament-sphere::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 10px;
+      background: var(--cw-gold);
+      border-radius: 4px 4px 0 0;
+      border: 2px solid var(--cw-gold-dark);
+    }
+
+    .ball-red { background: radial-gradient(circle at 30% 30%, #ff8787, #c92a2a); }
+    .ball-green { background: radial-gradient(circle at 30% 30%, #69db7c, #1e6b3a); }
+    .ball-gold { background: radial-gradient(circle at 30% 30%, #ffe066, #e67700); }
+
+    .ball-pts-label {
+      font-family: var(--font-title);
+      font-size: clamp(1.2rem, 2.1vw, 1.6rem);
+      color: var(--cw-green-dark);
+    }
+
+    .xmas-ball-btn.chosen {
+      background: linear-gradient(180deg, #d3f9d8 0%, #69db7c 100%);
+      border-color: var(--cw-green-dark);
+      box-shadow: 0 6px 0 var(--cw-green-dark);
+      transform: scale(1.06);
+    }
+
+    .xmas-ball-btn.unchosen {
+      opacity: 0.55;
+    }
+
+    /* Ho-Ho-Here We GO! Signal Banner */
+    .ready-go-banner {
+      font-family: var(--font-title);
+      font-size: clamp(2.6rem, 6.5vw, 5.2rem);
+      color: var(--cw-gold-light);
+      text-align: center;
+      text-shadow: 0 6px 0 var(--cw-red-dark), 0 14px 32px rgba(0, 0, 0, 0.65);
+      animation: popScale 0.75s ease-out;
+      padding: 20px;
+    }
+
+    @keyframes popScale {
+      0% { transform: scale(0.35); opacity: 0; }
+      55% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .btn-modal-primary {
+      width: 100%;
+      min-height: 54px;
+      background: linear-gradient(180deg, #40c057 0%, var(--cw-green) 100%);
+      border: 3px solid var(--cw-gold-light);
+      color: #fff;
+      font-size: 1.25rem;
+      box-shadow: 0 5px 0 var(--cw-green-dark);
+    }
+
+    .winner-scores-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .final-team-box {
+      border-radius: 20px;
+      padding: 14px;
+      border: 4px solid var(--cw-gold);
+      background: #fff;
+    }
+
+    .final-team-box.winner-highlight {
+      background: #fff9db;
+      border-color: var(--cw-green);
+      box-shadow: 0 0 20px rgba(64, 192, 87, 0.45);
+    }
+
+    .final-team-box h4 {
+      font-family: var(--font-title);
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .final-team-box .big-pts {
+      font-family: var(--font-title);
+      font-size: 2.35rem;
+      color: var(--cw-red);
+    }
+
+    .settings-grid {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .setting-item {
+      background: #fff;
+      border: 2.5px solid rgba(245, 159, 0, 0.45);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .setting-item strong { font-size: 1rem; color: var(--cw-ink); }
+    .setting-item small { display: block; font-size: 0.82rem; color: var(--cw-muted); }
+
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff9eb;
+      border: 2px solid var(--cw-gold-dark);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .btn-step-pm {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--cw-red);
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-step-pm.plus { background: var(--cw-green); }
+
+    .stepper-val {
+      min-width: 72px;
+      text-align: center;
+      font-family: var(--font-title);
+      font-size: 1.15rem;
+      color: var(--cw-ink);
+    }
+
+    .num-input {
+      width: 64px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--cw-gold-dark);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    @media (max-width: 820px) {
+      .mode-launch-row { grid-template-columns: 1fr; }
+      .team-split-stage { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+  <div class="game-shell">
+    <!-- Background -->
+    <div id="sceneBg" class="scene-bg"></div>
+    <div class="scene-overlay"></div>
+
+    <!-- Audio Assets in 04_GAME_SECTION/individual_games/ -->
+    <audio id="bgmAudio" src="game4bgm.mp3" loop preload="auto"></audio>
+    <audio id="correctWavAudio" src="correct.wav" preload="auto"></audio>
+    <audio id="wrongWavAudio" src="wrong.wav" preload="auto"></audio>
+
+    <!-- ======================================================================
+         HEADER BAR
+         ====================================================================== -->
+    <header class="top-hud">
+      <div class="hud-group">
+        <div class="hud-title-badge">
+          <img id="hudLogoImg" alt="Santa's Sentence Builder" />
+          <span>Santa's Sentence Builder</span>
+        </div>
+        <span id="hudLevelBadge" class="hud-pill">Level 1</span>
+      </div>
+
+      <div class="hud-group">
+        <button id="btnToggleBgm" class="btn btn-hud active-on" type="button">🎵 BGM: ON</button>
+        <button id="btnOpenSettings" class="btn btn-hud" type="button">⚙️ Settings</button>
+        <button id="btnModeMenu" class="btn btn-hud" type="button" style="display: none;">🔄 Mode</button>
+        <button id="btnReturnGames" class="btn btn-hud-games" type="button">🎮 Games Screen</button>
+        <button id="btnExitHub" class="btn btn-hud-exit" type="button">🏠 Main Hub</button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         MAIN STAGE
+         ====================================================================== -->
+    <main class="stage-container">
+      <!-- SCREEN 1: MAIN START SCREEN -->
+      <section id="screenStart" class="screen active">
+        <div class="start-layout">
+          <div class="start-logo-wrap">
+            <img id="startLogoImg" class="start-logo" alt="Santa's Sentence Builder" />
+          </div>
+
+          <div class="how-to-play-bar">
+            🎅 <strong>How to Play:</strong> Memorize the sentence & picture for <strong>10 seconds</strong> (or tap <strong>Build</strong> when ready)! Then tap the mixed-up word & punctuation cards in order to build the sentence and unlock the matching glowing picture!
+          </div>
+
+          <div class="controls-row">
+            <div class="selector-panel">
+              <label>Student Level</label>
+              <div id="levelChipGroup" class="pill-group-horizontal">
+                <button class="choice-chip selected" data-level="1" type="button">Level 1</button>
+                <button class="choice-chip" data-level="2" type="button">Level 2</button>
+                <button class="choice-chip" data-level="3" type="button">Level 3</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-launch-row">
+            <button id="btnStartSingle" class="btn btn-launch-mode btn-single" type="button">
+              <span>🎅 Single Player</span>
+              <small>10s memorize • Build & match • Pick a Christmas Ball!</small>
+            </button>
+
+            <button id="btnStartTeam" class="btn btn-launch-mode btn-team" type="button">
+              <span>🎄 Team Battle</span>
+              <small>Independent 2-team race • First to finish all sentences wins!</small>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: SINGLE PLAYER STAGE -->
+      <section id="screenSingle" class="screen">
+        <div id="singleStageRoot" class="single-stage"></div>
+      </section>
+
+      <!-- SCREEN 3: TEAM MODE SPLIT-SCREEN STAGE -->
+      <section id="screenTeam" class="screen">
+        <div id="teamSplitRoot" class="team-split-stage"></div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         MODAL 1: READY-GO SIGNAL ("Ho-Ho-Here We GO!")
+         ====================================================================== -->
+    <div id="readyGoModal" class="modal-backdrop">
+      <div id="readyGoText" class="ready-go-banner">🎅 Ho-Ho-Here We GO! 🎄</div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 2: SINGLE PLAYER 3 CHRISTMAS BALLS REWARD POPUP
+         ====================================================================== -->
+    <div id="rewardModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2>🎄 Sentence & Picture Matched! 🎄</h2>
+        <p id="rewardPromptText" style="font-size: 1.15rem; font-weight: 700; color: var(--cw-green-dark);">
+          Tap 1 of the 3 Christmas Balls to reveal your mystery points!
+        </p>
+        <div id="ballsContainer" class="balls-row"></div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 3: SINGLE PLAYER TIME'S UP ("Oops! A Little Christmas Miss!")
+         ====================================================================== -->
+    <div id="singleMissModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2>🎅 Oops! A Little Christmas Miss! 🎄</h2>
+        <p style="font-size: 1.15rem; font-weight: 700; color: var(--cw-muted); line-height: 1.4;">
+          Time's up on that round! Next player will try this same sentence right away!
+        </p>
+        <button id="btnNextPlayerSingle" class="btn btn-modal-primary" type="button">
+          🎄 Next Player Try (Same Sentence) ▶
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 4: TEAM MODE WINNER PROCLAMATION
+         ====================================================================== -->
+    <div id="winnerModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2 id="winnerHeadline">🏆 Team 1 Wins! 🏆</h2>
+        <p id="winnerSubtext" style="font-size: 1.05rem; color: var(--cw-muted); font-weight: 700;">
+          First team to complete all sentence sets!
+        </p>
+
+        <div class="winner-scores-grid">
+          <div id="finalTeam1Box" class="final-team-box">
+            <h4 style="color: var(--cw-red);">🎅 Team 1 (Red)</h4>
+            <div id="finalTeam1Score" class="big-pts">0 pts</div>
+          </div>
+          <div id="finalTeam2Box" class="final-team-box">
+            <h4 style="color: var(--cw-green);">🧝 Team 2 (Green)</h4>
+            <div id="finalTeam2Score" class="big-pts">0 pts</div>
+          </div>
+        </div>
+
+        <div style="width: 100%; display: flex; gap: 12px; margin-top: 6px;">
+          <button id="btnPlayAgainTeam" class="btn btn-modal-primary" type="button" style="flex: 1;">
+            🔁 Play Again
+          </button>
+          <button id="btnWinnerToMenu" class="btn btn-hud" type="button" style="min-height: 54px; padding: 0 20px;">
+            🏠 Mode Menu
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 5: GAME SETTINGS
+         ====================================================================== -->
+    <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2>⚙️ Game Settings</h2>
+
+        <div class="settings-grid">
+          <div class="setting-item">
+            <div>
+              <strong>⏱️ Building Sentence Timer</strong>
+              <small>Default is 10 seconds • Adjust with + / –</small>
+            </div>
+            <div class="stepper-group">
+              <button id="btnTimerMinus" class="btn-step-pm" type="button" aria-label="Decrease Seconds">–</button>
+              <span id="settingsTimerDisplay" class="stepper-val">10s</span>
+              <button id="btnTimerPlus" class="btn-step-pm plus" type="button" aria-label="Increase Seconds">+</button>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <div>
+              <strong>🎄 Single Player Christmas Ball Points Range</strong>
+              <small>Random points hidden inside the 3 Christmas balls</small>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <input id="inputMinPts" class="num-input" type="number" min="1" max="50" value="1" />
+              <span>to</span>
+              <input id="inputMaxPts" class="num-input" type="number" min="1" max="100" value="5" />
+              <span>pts</span>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <div>
+              <strong>🎵 Background Music (game4bgm.mp3)</strong>
+              <small>Toggle festive classroom background music</small>
+            </div>
+            <button id="btnSettingsBgmToggle" class="btn btn-hud active-on" type="button">🎵 BGM: ON</button>
+          </div>
+        </div>
+
+        <button id="btnCloseSettings" class="btn btn-modal-primary" type="button">
+          ✅ Save & Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const Data = window.ChristmasLearningData;
+      if (!Data) {
+        alert("Could not load ../../06_SHARED_DATA/shared-data.js. Please check folder structure.");
+        return;
+      }
+
+      /* ----------------------------------------------------------------------
+         1. AUTO-RESOLVE BACKGROUND, LOGO & HUB PATHS
+         ---------------------------------------------------------------------- */
+      function resolveImageWithFallback(candidates, onSuccess) {
+        let idx = 0;
+        function next() {
+          if (idx >= candidates.length) return;
+          const src = candidates[idx++];
+          const probe = new Image();
+          probe.onload = function () { onSuccess(src); };
+          probe.onerror = next;
+          probe.src = src;
+        }
+        next();
+      }
+
+      resolveImageWithFallback(
+        [
+          "../game_backgrounds/bg_game4_santas_sentence_builder.jpg",
+          "../../04_GAME_SECTION/game_backgrounds/bg_game4_santas_sentence_builder.jpg",
+          "../../04_GAMES_SECTION/game_backgrounds/bg_game4_santas_sentence_builder.jpg"
+        ],
+        function (validBg) {
+          document.getElementById("sceneBg").style.backgroundImage = "url('" + validBg + "')";
+        }
+      );
+
+      resolveImageWithFallback(
+        [
+          "../game_logos/logo_game4_santas_sentence_builder.png",
+          "../../04_GAME_SECTION/game_logos/logo_game4_santas_sentence_builder.png",
+          "../../04_GAMES_SECTION/game_logos/logo_game4_santas_sentence_builder.png"
+        ],
+        function (validLogo) {
+          document.getElementById("hudLogoImg").src = validLogo;
+          document.getElementById("startLogoImg").src = validLogo;
+        }
+      );
+
+      function navigateToHub(queryString) {
+        const candidates = [
+          "../../08_MAIN_HUB/index.html",
+          "../08_MAIN_HUB/index.html",
+          "../../../08_MAIN_HUB/index.html"
+        ];
+        const suffix = queryString ? "?" + queryString : "";
+        let idx = 0;
+        function tryNext() {
+          if (idx >= candidates.length) {
+            window.location.href = candidates[0] + suffix;
+            return;
+          }
+          const target = candidates[idx++];
+          fetch(target, { method: "HEAD" })
+            .then(function (res) {
+              if (res.ok || res.type === "opaque" || res.status === 0) {
+                window.location.href = target + suffix;
+              } else {
+                tryNext();
+              }
+            })
+            .catch(function () {
+              window.location.href = candidates[0] + suffix;
+            });
+        }
+        tryNext();
+      }
+
+      /* ----------------------------------------------------------------------
+         2. GAME CONFIGURATION & STATE
+         ---------------------------------------------------------------------- */
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialLevel = [1, 2, 3].includes(Number(urlParams.get("level"))) ? Number(urlParams.get("level")) : 1;
+
+      const gameState = {
+        mode: "menu",
+        levelId: initialLevel,
+        memorizeSec: 10,     // 10 seconds memorization time
+        roundTimerSec: 10,   // Default 10 seconds building sentence time (+/- adjustable)
+        minRewardPts: 1,
+        maxRewardPts: 5,
+        bgmEnabled: true,
+        isTeamMatchActive: false,
+        singleScore: 0,
+        team1Score: 0,
+        team2Score: 0,
+        boards: {}
+      };
+
+      /* ----------------------------------------------------------------------
+         3. AUDIO ENGINE (game4bgm.mp3 + correct.wav + wrong.wav + MANUAL SPEAKER)
+         ---------------------------------------------------------------------- */
+      const bgmAudio = document.getElementById("bgmAudio");
+      bgmAudio.volume = 0.35;
+      const correctWavAudio = document.getElementById("correctWavAudio");
+      const wrongWavAudio = document.getElementById("wrongWavAudio");
+      let audioCtx = null;
+
+      function ensureBgmPlaying() {
+        if (gameState.bgmEnabled && bgmAudio.paused) {
+          bgmAudio.play().catch(function () {});
+        }
+      }
+
+      function syncBgmButtons() {
+        const label = gameState.bgmEnabled ? "🎵 BGM: ON" : "🔇 BGM: OFF";
+        ["btnToggleBgm", "btnSettingsBgmToggle"].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = label;
+            el.classList.toggle("active-on", gameState.bgmEnabled);
+          }
+        });
+      }
+
+      function toggleBgm() {
+        gameState.bgmEnabled = !gameState.bgmEnabled;
+        syncBgmButtons();
+        if (gameState.bgmEnabled) {
+          bgmAudio.play().catch(function () {});
+        } else {
+          bgmAudio.pause();
+        }
+      }
+
+      function playTone(freq, duration, type, volume) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(volume || 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playTapSfx() {
+        playTone(540, 0.07, "sine", 0.08);
+      }
+
+      function playSentenceUnlockedSfx() {
+        playTone(523.25, 0.1, "triangle", 0.11);
+        setTimeout(function () { playTone(659.25, 0.1, "triangle", 0.11); }, 80);
+        setTimeout(function () { playTone(783.99, 0.18, "triangle", 0.13); }, 160);
+      }
+
+      function playCorrectWavSfx() {
+        try {
+          correctWavAudio.pause();
+          correctWavAudio.currentTime = 0;
+          correctWavAudio.play().catch(function () {
+            playTone(659.25, 0.1, "triangle", 0.12);
+            setTimeout(function () { playTone(880, 0.12, "triangle", 0.13); }, 90);
+            setTimeout(function () { playTone(1046.5, 0.24, "triangle", 0.15); }, 180);
+          });
+        } catch (e) {}
+      }
+
+      function stopCorrectWavSfx() {
+        try {
+          correctWavAudio.pause();
+          correctWavAudio.currentTime = 0;
+        } catch (e) {}
+      }
+
+      function playWrongWavSfx() {
+        try {
+          wrongWavAudio.currentTime = 0;
+          wrongWavAudio.play().catch(function () {
+            playTone(220, 0.16, "sawtooth", 0.07);
+            setTimeout(function () { playTone(175, 0.2, "sawtooth", 0.07); }, 110);
+          });
+        } catch (e) {}
+      }
+
+      // Only plays when the user explicitly taps the speaker icon!
+      function speakSentenceManual(text) {
+        if (!text || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-US";
+          u.rate = 0.94;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      /* ----------------------------------------------------------------------
+         4. SENTENCE & TOKEN PARSER (FROM MAIN HUB shared-data.js)
+         ---------------------------------------------------------------------- */
+      function fixSharedPath(relPath) {
+        if (!relPath) return "";
+        return relPath.replace(/^\.\.\//, "../../");
+      }
+
+      function getSentencesPoolForLevel(levelId) {
+        const list = Data.getSentencesByLevel(levelId);
+        const source = list && list.length >= 3 ? list : Data.getSentencesByLevel(2);
+        return source.map(function (s) {
+          return {
+            id: s.id,
+            sentence: s.sentence.trim(),
+            image: fixSharedPath(s.image)
+          };
+        });
+      }
+
+      function tokenizeSentenceWithPunctuation(sentence) {
+        const matches = sentence.match(/[A-Za-z0-9']+|[.,!?;:]/g);
+        return matches ? matches : sentence.split(/\s+/);
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      /* ----------------------------------------------------------------------
+         5. READY-GO SIGNAL ("Ho-Ho-Here We GO!")
+         ---------------------------------------------------------------------- */
+      function showHoHoReadyGo(onDone) {
+        const modal = document.getElementById("readyGoModal");
+        const banner = document.getElementById("readyGoText");
+        banner.style.animation = "none";
+        void banner.offsetWidth;
+        banner.style.animation = "popScale 0.75s ease-out";
+
+        modal.classList.add("open");
+        playSentenceUnlockedSfx();
+
+        setTimeout(function () {
+          modal.classList.remove("open");
+          if (onDone) onDone();
+        }, 1250);
+      }
+
+      /* ----------------------------------------------------------------------
+         6. INDEPENDENT BOARD ENGINE (MEMORIZE 10s -> BUILD -> PICK PICTURE)
+         ---------------------------------------------------------------------- */
+      function stopBoardTimer(boardId) {
+        const board = gameState.boards[boardId];
+        if (board && board.timerId) {
+          clearInterval(board.timerId);
+          board.timerId = null;
+        }
+      }
+
+      function stopAllBoardTimers() {
+        Object.keys(gameState.boards).forEach(stopBoardTimer);
+      }
+
+      function createPlayerBoard(containerEl, config) {
+        const pool = getSentencesPoolForLevel(gameState.levelId);
+        const shuffledDeck = shuffleArray(pool);
+
+        containerEl.innerHTML =
+          '<div class="player-board ' + config.cssClass + '">' +
+            '<div class="board-header">' +
+              '<span class="team-badge">' + config.label + "</span>" +
+              '<span class="round-progress-pill" id="prog_' + config.id + '">Set 1 / ' + shuffledDeck.length + "</span>" +
+              '<span class="board-timer-pill memo-phase" id="timer_' + config.id + '">👀 10s</span>' +
+              '<span class="score-pill" id="score_' + config.id + '">0 pts</span>' +
+            "</div>" +
+            '<div id="body_' + config.id + '" style="flex:1; min-height:0; width:100%; display:flex; flex-direction:column;"></div>' +
+            '<div class="board-freeze-overlay" id="freeze_' + config.id + '">' +
+              "<h2>❄️ Freeze, Elves! ❄️</h2>" +
+              "<p>Time's up! Next team member tries this same sentence...</p>" +
+            "</div>" +
+          "</div>";
+
+        gameState.boards[config.id] = {
+          id: config.id,
+          isTeam: config.isTeam,
+          deck: shuffledDeck,
+          currentIndex: 0,
+          timerId: null,
+          phase: "idle",
+          targetItem: null,
+          expectedTokens: [],
+          jumbledTokens: [],
+          selectedTokenIndices: [],
+          sentenceCorrect: false,
+          pictureAnswered: false
+        };
+
+        startSentenceRound(config.id, false);
+      }
+
+      function prepareRoundTokens(board) {
+        const item = board.deck[board.currentIndex];
+        board.targetItem = item;
+        board.expectedTokens = tokenizeSentenceWithPunctuation(item.sentence);
+        board.selectedTokenIndices = [];
+        board.sentenceCorrect = false;
+        board.pictureAnswered = false;
+
+        let jumbled = shuffleArray(board.expectedTokens);
+        if (board.expectedTokens.length > 1) {
+          let guard = 0;
+          while (jumbled.join("|") === board.expectedTokens.join("|") && guard < 12) {
+            jumbled = shuffleArray(board.expectedTokens);
+            guard++;
+          }
+        }
+        board.jumbledTokens = jumbled;
+      }
+
+      // skipMemorize = true when retrying the exact same unfinished sentence after timeout/freeze!
+      function startSentenceRound(boardId, skipMemorize) {
+        const board = gameState.boards[boardId];
+        if (!board) return;
+        stopBoardTimer(boardId);
+        stopCorrectWavSfx();
+
+        if (board.currentIndex >= board.deck.length) {
+          if (board.isTeam) {
+            if (gameState.isTeamMatchActive) {
+              endTeamBattleByCompletion(boardId);
+            }
+            return;
+          } else {
+            board.deck = shuffleArray(getSentencesPoolForLevel(gameState.levelId));
+            board.currentIndex = 0;
+          }
+        }
+
+        prepareRoundTokens(board);
+
+        const progEl = document.getElementById("prog_" + boardId);
+        if (progEl) {
+          progEl.textContent = "Set " + (board.currentIndex + 1) + " / " + board.deck.length;
+        }
+
+        if (skipMemorize) {
+          // Go straight back to building the exact same sentence without memorizing again
+          enterBuildAndMatchPhase(boardId);
+        } else {
+          board.phase = "memorize";
+          renderMemorizePhase(boardId);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         PHASE 1: 10-SECOND MEMORIZATION + "BUILD" BUTTON (NO AUTO AUDIO)
+         ---------------------------------------------------------------------- */
+      function renderMemorizePhase(boardId) {
+        const board = gameState.boards[boardId];
+        const bodyEl = document.getElementById("body_" + boardId);
+        const timerEl = document.getElementById("timer_" + boardId);
+
+        let memoLeft = gameState.memorizeSec;
+        timerEl.className = "board-timer-pill memo-phase";
+        timerEl.textContent = "👀 " + memoLeft + "s";
+
+        bodyEl.innerHTML =
+          '<div class="memorize-stage">' +
+            '<div class="memorize-banner">👀 Memorize the picture & sentence! (' + memoLeft + "s)</div>" +
+            '<div class="memorize-img-box">' +
+              '<img src="' + board.targetItem.image + '" alt="Memorize Scene" />' +
+            "</div>" +
+            '<div class="memorize-sentence-card">' +
+              "<span>" + escapeHtml(board.targetItem.sentence) + "</span>" +
+              '<button class="btn-listen-mini" type="button" title="Listen">🔊</button>' +
+            "</div>" +
+            '<button class="btn btn-build-now" id="btnBuildNow_' + boardId + '" type="button">' +
+              "🔨 Build" +
+            "</button>" +
+          "</div>";
+
+        // Audio ONLY plays when speaker icon is tapped!
+        bodyEl.querySelector(".btn-listen-mini").addEventListener("click", function () {
+          speakSentenceManual(board.targetItem.sentence);
+        });
+
+        // Player is ready -> start building immediately even before 10s finishes
+        document.getElementById("btnBuildNow_" + boardId).addEventListener("click", function () {
+          if (board.phase !== "memorize") return;
+          if (board.isTeam && !gameState.isTeamMatchActive) return;
+          playTapSfx();
+          stopBoardTimer(boardId);
+          enterBuildAndMatchPhase(boardId);
+        });
+
+        board.timerId = setInterval(function () {
+          if (board.isTeam && !gameState.isTeamMatchActive) {
+            stopBoardTimer(boardId);
+            return;
+          }
+
+          memoLeft--;
+          timerEl.textContent = "👀 " + Math.max(0, memoLeft) + "s";
+          const banner = bodyEl.querySelector(".memorize-banner");
+          if (banner) {
+            banner.textContent = "👀 Memorize the picture & sentence! (" + Math.max(0, memoLeft) + "s)";
+          }
+
+          if (memoLeft <= 0) {
+            stopBoardTimer(boardId);
+            enterBuildAndMatchPhase(boardId);
+          }
+        }, 1000);
+      }
+
+      /* ----------------------------------------------------------------------
+         PHASE 2: SENTENCE BUILDER + 3 WHOLE PICTURE CARDS (10s DEFAULT TIMER)
+         ---------------------------------------------------------------------- */
+      function enterBuildAndMatchPhase(boardId) {
+        const board = gameState.boards[boardId];
+        if (!board) return;
+
+        board.phase = "build";
+        board.selectedTokenIndices = [];
+        board.sentenceCorrect = false;
+        board.pictureAnswered = false;
+
+        const bodyEl = document.getElementById("body_" + boardId);
+        const timerEl = document.getElementById("timer_" + boardId);
+
+        const allPool = getSentencesPoolForLevel(gameState.levelId);
+        const distractors = shuffleArray(
+          allPool.filter(function (p) { return p.id !== board.targetItem.id; })
+        ).slice(0, 2);
+        const threePics = shuffleArray([board.targetItem].concat(distractors));
+
+        let buildTimeLeft = gameState.roundTimerSec;
+        timerEl.className = "board-timer-pill";
+        timerEl.textContent = "⏱️ " + buildTimeLeft + "s";
+
+        const picsHtml = threePics
+          .map(function (pic) {
+            const isTarget = pic.id === board.targetItem.id;
+            return (
+              '<div class="pic-choice-card" data-correct="' + (isTarget ? "1" : "0") + '">' +
+                '<img src="' + pic.image + '" alt="Choice" />' +
+              "</div>"
+            );
+          })
+          .join("");
+
+        const jumbleHtml = board.jumbledTokens
+          .map(function (tok, idx) {
+            return (
+              '<button class="word-token-card" type="button" data-jidx="' + idx + '">' +
+                escapeHtml(tok) +
+              "</button>"
+            );
+          })
+          .join("");
+
+        const bottomBarHtml = !board.isTeam
+          ? '<div class="below-jumble-bar" id="belowJumble_' + boardId + '"></div>'
+          : "";
+
+        bodyEl.innerHTML =
+          '<div class="build-stage">' +
+            '<div class="three-pics-row" id="pics_' + boardId + '">' + picsHtml + "</div>" +
+            '<div class="answer-tray-wrap">' +
+              '<div class="answer-tray-toolbar">' +
+                '<span class="phase-hint-label" id="hint_' + boardId + '">✍️ Tap words & punctuation in order:</span>' +
+                '<div class="tray-action-btns">' +
+                  '<button class="btn-tray-ctrl" id="undo_' + boardId + '" type="button">↩️ Undo</button>' +
+                  '<button class="btn-tray-ctrl clear-btn" id="clear_' + boardId + '" type="button">🗑️ Clear All</button>' +
+                "</div>" +
+              "</div>" +
+              '<div class="rectangular-answer-space" id="ansBox_' + boardId + '">' +
+                '<span class="answer-placeholder-text">Tap word cards below to build the sentence...</span>' +
+              "</div>" +
+            "</div>" +
+            '<div class="jumble-words-area" id="jumble_' + boardId + '">' + jumbleHtml + "</div>" +
+            bottomBarHtml +
+          "</div>";
+
+        bodyEl.querySelectorAll(".word-token-card").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const jIdx = Number(btn.getAttribute("data-jidx"));
+            handleSelectJumbleToken(boardId, jIdx);
+          });
+        });
+
+        document.getElementById("undo_" + boardId).addEventListener("click", function () {
+          handleUndoWord(boardId);
+        });
+
+        document.getElementById("clear_" + boardId).addEventListener("click", function () {
+          handleClearAllWords(boardId);
+        });
+
+        bodyEl.querySelectorAll(".pic-choice-card").forEach(function (card) {
+          card.addEventListener("click", function () {
+            const isCorrect = card.getAttribute("data-correct") === "1";
+            handlePictureCardSelect(boardId, card, isCorrect);
+          });
+        });
+
+        board.timerId = setInterval(function () {
+          if (board.isTeam && !gameState.isTeamMatchActive) {
+            stopBoardTimer(boardId);
+            return;
+          }
+
+          buildTimeLeft--;
+          timerEl.textContent = "⏱️ " + Math.max(0, buildTimeLeft) + "s";
+          timerEl.classList.toggle("urgent", buildTimeLeft <= 4);
+
+          if (buildTimeLeft <= 0) {
+            stopBoardTimer(boardId);
+            handleRoundTimeout(boardId);
+          }
+        }, 1000);
+      }
+
+      function handleSelectJumbleToken(boardId, jIdx) {
+        const board = gameState.boards[boardId];
+        if (!board || board.phase !== "build" || board.sentenceCorrect) return;
+        if (board.isTeam && !gameState.isTeamMatchActive) return;
+        if (board.selectedTokenIndices.includes(jIdx)) return;
+
+        playTapSfx();
+        board.selectedTokenIndices.push(jIdx);
+        renderAnswerAndJumbleState(boardId);
+      }
+
+      function handleUndoWord(boardId) {
+        const board = gameState.boards[boardId];
+        if (!board || board.phase !== "build" || board.sentenceCorrect) return;
+        if (board.selectedTokenIndices.length === 0) return;
+
+        playTapSfx();
+        board.selectedTokenIndices.pop();
+        renderAnswerAndJumbleState(boardId);
+      }
+
+      function handleClearAllWords(boardId) {
+        const board = gameState.boards[boardId];
+        if (!board || board.phase !== "build" || board.sentenceCorrect) return;
+        if (board.selectedTokenIndices.length === 0) return;
+
+        playTapSfx();
+        board.selectedTokenIndices = [];
+        renderAnswerAndJumbleState(boardId);
+      }
+
+      function renderAnswerAndJumbleState(boardId) {
+        const board = gameState.boards[boardId];
+        const ansBox = document.getElementById("ansBox_" + boardId);
+        const jumbleBox = document.getElementById("jumble_" + boardId);
+
+        jumbleBox.querySelectorAll(".word-token-card").forEach(function (btn) {
+          const jIdx = Number(btn.getAttribute("data-jidx"));
+          btn.classList.toggle("used-placeholder", board.selectedTokenIndices.includes(jIdx));
+        });
+
+        if (board.selectedTokenIndices.length === 0) {
+          ansBox.innerHTML = '<span class="answer-placeholder-text">Tap word cards below to build the sentence...</span>';
+          return;
+        }
+
+        ansBox.innerHTML = "";
+        board.selectedTokenIndices.forEach(function (jIdx, orderPos) {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "word-token-card in-answer";
+          chip.textContent = board.jumbledTokens[jIdx];
+          chip.addEventListener("click", function () {
+            if (board.sentenceCorrect) return;
+            playTapSfx();
+            board.selectedTokenIndices.splice(orderPos, 1);
+            renderAnswerAndJumbleState(boardId);
+          });
+          ansBox.appendChild(chip);
+        });
+
+        if (board.selectedTokenIndices.length === board.expectedTokens.length) {
+          const builtTokens = board.selectedTokenIndices.map(function (idx) {
+            return board.jumbledTokens[idx];
+          });
+          const isMatch = builtTokens.every(function (tok, i) {
+            return tok === board.expectedTokens[i];
+          });
+
+          if (isMatch) {
+            onSentenceConstructedCorrectly(boardId);
+          } else {
+            playWrongWavSfx();
+            ansBox.classList.remove("wrong-order-shake");
+            void ansBox.offsetWidth;
+            ansBox.classList.add("wrong-order-shake");
+          }
+        }
+      }
+
+      function onSentenceConstructedCorrectly(boardId) {
+        const board = gameState.boards[boardId];
+        board.sentenceCorrect = true;
+        board.phase = "pickPic";
+
+        playSentenceUnlockedSfx();
+
+        const ansBox = document.getElementById("ansBox_" + boardId);
+        const hintEl = document.getElementById("hint_" + boardId);
+        const picsRow = document.getElementById("pics_" + boardId);
+
+        ansBox.classList.add("sentence-verified");
+        document.getElementById("undo_" + boardId).disabled = true;
+        document.getElementById("clear_" + boardId).disabled = true;
+
+        hintEl.textContent = "✨ Great sentence! Now tap the glowing matching picture!";
+
+        picsRow.querySelectorAll(".pic-choice-card").forEach(function (card) {
+          card.classList.add("unlocked-glow");
+        });
+      }
+
+      function handlePictureCardSelect(boardId, cardEl, isCorrect) {
+        const board = gameState.boards[boardId];
+        if (!board || !board.sentenceCorrect || board.pictureAnswered) return;
+        if (board.isTeam && !gameState.isTeamMatchActive) return;
+
+        if (!isCorrect) {
+          playWrongWavSfx();
+          cardEl.classList.remove("unlocked-glow");
+          cardEl.classList.add("wrong-re-grey");
+          return;
+        }
+
+        board.pictureAnswered = true;
+        board.phase = "done";
+        stopBoardTimer(boardId);
+        playCorrectWavSfx();
+
+        const picsRow = document.getElementById("pics_" + boardId);
+        picsRow.querySelectorAll(".pic-choice-card").forEach(function (c) {
+          c.classList.remove("unlocked-glow");
+          if (c === cardEl) {
+            c.classList.add("correct-zoom-glow");
+          } else {
+            c.classList.add("wrong-re-grey");
+          }
+        });
+
+        if (!board.isTeam) {
+          setTimeout(openSingleChristmasBallsModal, 480);
+        } else {
+          if (boardId === "team1") {
+            gameState.team1Score += 5;
+            document.getElementById("score_team1").textContent = gameState.team1Score + " pts";
+          } else {
+            gameState.team2Score += 5;
+            document.getElementById("score_team2").textContent = gameState.team2Score + " pts";
+          }
+
+          board.currentIndex++;
+          setTimeout(function () {
+            if (gameState.isTeamMatchActive) {
+              startSentenceRound(boardId, false);
+            }
+          }, 850);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         7. TIMEOUT HANDLING: REPLAY SAME SENTENCE WITHOUT MEMORIZING AGAIN
+         ---------------------------------------------------------------------- */
+      function handleRoundTimeout(boardId) {
+        const board = gameState.boards[boardId];
+        if (!board) return;
+        playWrongWavSfx();
+
+        if (!board.isTeam) {
+          // Single Player: "Oops! A Little Christmas Miss!" -> replay SAME sentence without memorizing again
+          document.getElementById("singleMissModal").classList.add("open");
+        } else {
+          // Team Mode: Freeze 2s ("Freeze, Elves!") -> replay SAME sentence without memorizing again
+          const freezeOverlay = document.getElementById("freeze_" + boardId);
+          freezeOverlay.classList.add("visible");
+
+          setTimeout(function () {
+            freezeOverlay.classList.remove("visible");
+            if (gameState.isTeamMatchActive) {
+              startSentenceRound(boardId, true);
+            }
+          }, 2000);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         8. SINGLE PLAYER 3 CHRISTMAS BALLS REWARD POPUP -> AUTO-HIDE -> NEXT BUTTON
+         ---------------------------------------------------------------------- */
+      function openSingleChristmasBallsModal() {
+        const modal = document.getElementById("rewardModal");
+        const container = document.getElementById("ballsContainer");
+        const promptText = document.getElementById("rewardPromptText");
+
+        promptText.textContent = "Tap 1 of the 3 Christmas Balls to reveal your mystery points!";
+        container.innerHTML = "";
+
+        const min = Math.min(gameState.minRewardPts, gameState.maxRewardPts);
+        const max = Math.max(gameState.minRewardPts, gameState.maxRewardPts);
+        const ballClasses = ["ball-red", "ball-green", "ball-gold"];
+
+        const ballValues = [0, 1, 2].map(function () {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+        });
+
+        let picked = false;
+
+        ballValues.forEach(function (pts, idx) {
+          const btn = document.createElement("button");
+          btn.className = "xmas-ball-btn";
+          btn.type = "button";
+          btn.innerHTML =
+            '<div class="ornament-sphere ' + ballClasses[idx] + '">🎄</div>' +
+            '<span class="ball-pts-label">? pts</span>';
+
+          btn.addEventListener("click", function () {
+            if (picked) return;
+            picked = true;
+            playCorrectWavSfx();
+
+            gameState.singleScore += pts;
+            document.getElementById("score_single").textContent = gameState.singleScore + " pts";
+            promptText.textContent = "🎉 +" + pts + " points!";
+
+            container.querySelectorAll(".xmas-ball-btn").forEach(function (b, bIdx) {
+              b.disabled = true;
+              b.querySelector(".ball-pts-label").textContent = "+" + ballValues[bIdx] + " pts";
+              if (bIdx === idx) {
+                b.classList.add("chosen");
+              } else {
+                b.classList.add("unchosen");
+              }
+            });
+
+            setTimeout(function () {
+              modal.classList.remove("open");
+              showNextButtonBelowJumble();
+            }, 650);
+          });
+
+          container.appendChild(btn);
+        });
+
+        modal.classList.add("open");
+      }
+
+      function showNextButtonBelowJumble() {
+        const bar = document.getElementById("belowJumble_single");
+        if (!bar) return;
+
+        bar.innerHTML =
+          '<button id="btnNextSentenceSingle" class="btn btn-next-below-jumble" type="button">' +
+            "<span>Next Sentence</span>" +
+            "<span>▶</span>" +
+          "</button>";
+
+        document.getElementById("btnNextSentenceSingle").addEventListener("click", function () {
+          const board = gameState.boards["single"];
+          if (board) {
+            board.currentIndex++;
+            startSentenceRound("single", false);
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         9. TEAM BATTLE FINISH (FIRST TEAM TO FINISH ALL SENTENCE SETS WINS)
+         ---------------------------------------------------------------------- */
+      function endTeamBattleByCompletion(winningBoardId) {
+        gameState.isTeamMatchActive = false;
+        stopAllBoardTimers();
+        playCorrectWavSfx();
+
+        const s1 = gameState.team1Score;
+        const s2 = gameState.team2Score;
+        const headline = document.getElementById("winnerHeadline");
+        const subtext = document.getElementById("winnerSubtext");
+        const box1 = document.getElementById("finalTeam1Box");
+        const box2 = document.getElementById("finalTeam2Box");
+
+        document.getElementById("finalTeam1Score").textContent = s1 + " pts";
+        document.getElementById("finalTeam2Score").textContent = s2 + " pts";
+
+        box1.classList.remove("winner-highlight");
+        box2.classList.remove("winner-highlight");
+
+        if (winningBoardId === "team1") {
+          headline.textContent = "🏆 Team 1 (Red) Finishes First & Wins! 🏆";
+          subtext.textContent = "Team 1 completed all sentence sets first!";
+          box1.classList.add("winner-highlight");
+        } else {
+          headline.textContent = "🏆 Team 2 (Green) Finishes First & Wins! 🏆";
+          subtext.textContent = "Team 2 completed all sentence sets first!";
+          box2.classList.add("winner-highlight");
+        }
+
+        document.getElementById("winnerModal").classList.add("open");
+      }
+
+      /* ----------------------------------------------------------------------
+         10. LAUNCHERS & EVENT BINDINGS
+         ---------------------------------------------------------------------- */
+      function startSinglePlayerSession() {
+        stopAllBoardTimers();
+        gameState.mode = "single";
+        gameState.singleScore = 0;
+        gameState.isTeamMatchActive = false;
+
+        showScreen("screenSingle");
+        document.getElementById("btnModeMenu").style.display = "inline-flex";
+
+        showHoHoReadyGo(function () {
+          createPlayerBoard(document.getElementById("singleStageRoot"), {
+            id: "single",
+            label: "🎅 Single Player",
+            cssClass: "single-board",
+            isTeam: false
+          });
+        });
+      }
+
+      function startTeamModeSession() {
+        stopAllBoardTimers();
+        gameState.mode = "team";
+        gameState.team1Score = 0;
+        gameState.team2Score = 0;
+        gameState.isTeamMatchActive = true;
+
+        showScreen("screenTeam");
+        document.getElementById("btnModeMenu").style.display = "inline-flex";
+
+        const root = document.getElementById("teamSplitRoot");
+        root.innerHTML = '<div id="team1Slot" style="height:100%;"></div><div id="team2Slot" style="height:100%;"></div>';
+
+        showHoHoReadyGo(function () {
+          createPlayerBoard(document.getElementById("team1Slot"), {
+            id: "team1",
+            label: "🎅 Team 1 (Red)",
+            cssClass: "team-1",
+            isTeam: true
+          });
+
+          createPlayerBoard(document.getElementById("team2Slot"), {
+            id: "team2",
+            label: "🧝 Team 2 (Green)",
+            cssClass: "team-2",
+            isTeam: true
+          });
+        });
+      }
+
+      function showScreen(screenId) {
+        document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+        document.getElementById(screenId).classList.add("active");
+      }
+
+      function syncHudLevel() {
+        document.getElementById("hudLevelBadge").textContent = "Level " + gameState.levelId;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      document.querySelectorAll("#levelChipGroup .choice-chip").forEach(function (chip) {
+        chip.classList.toggle("selected", Number(chip.getAttribute("data-level")) === gameState.levelId);
+        chip.addEventListener("click", function () {
+          document.querySelectorAll("#levelChipGroup .choice-chip").forEach(function (c) { c.classList.remove("selected"); });
+          chip.classList.add("selected");
+          gameState.levelId = Number(chip.getAttribute("data-level"));
+          syncHudLevel();
+        });
+      });
+
+      document.getElementById("btnStartSingle").addEventListener("click", function () {
+        ensureBgmPlaying();
+        startSinglePlayerSession();
+      });
+
+      document.getElementById("btnStartTeam").addEventListener("click", function () {
+        ensureBgmPlaying();
+        startTeamModeSession();
+      });
+
+      // Single Player Timeout -> Next Player retries SAME sentence without memorizing again
+      document.getElementById("btnNextPlayerSingle").addEventListener("click", function () {
+        document.getElementById("singleMissModal").classList.remove("open");
+        const board = gameState.boards["single"];
+        if (board) {
+          showHoHoReadyGo(function () {
+            startSentenceRound("single", true);
+          });
+        }
+      });
+
+      document.getElementById("btnToggleBgm").addEventListener("click", toggleBgm);
+      document.getElementById("btnSettingsBgmToggle").addEventListener("click", toggleBgm);
+
+      document.getElementById("btnModeMenu").addEventListener("click", function () {
+        stopAllBoardTimers();
+        stopCorrectWavSfx();
+        gameState.isTeamMatchActive = false;
+        document.getElementById("rewardModal").classList.remove("open");
+        document.getElementById("singleMissModal").classList.remove("open");
+        document.getElementById("winnerModal").classList.remove("open");
+        document.getElementById("btnModeMenu").style.display = "none";
+        showScreen("screenStart");
+      });
+
+      document.getElementById("btnReturnGames").addEventListener("click", function () {
+        navigateToHub("view=games&level=" + gameState.levelId);
+      });
+
+      document.getElementById("btnExitHub").addEventListener("click", function () {
+        navigateToHub("");
+      });
+
+      document.getElementById("btnPlayAgainTeam").addEventListener("click", function () {
+        document.getElementById("winnerModal").classList.remove("open");
+        startTeamModeSession();
+      });
+
+      document.getElementById("btnWinnerToMenu").addEventListener("click", function () {
+        document.getElementById("winnerModal").classList.remove("open");
+        document.getElementById("btnModeMenu").style.display = "none";
+        showScreen("screenStart");
+      });
+
+      document.getElementById("btnOpenSettings").addEventListener("click", function () {
+        document.getElementById("settingsTimerDisplay").textContent = gameState.roundTimerSec + "s";
+        syncBgmButtons();
+        document.getElementById("settingsModal").classList.add("open");
+      });
+
+      document.getElementById("btnTimerMinus").addEventListener("click", function () {
+        gameState.roundTimerSec = Math.max(5, gameState.roundTimerSec - 5);
+        document.getElementById("settingsTimerDisplay").textContent = gameState.roundTimerSec + "s";
+      });
+
+      document.getElementById("btnTimerPlus").addEventListener("click", function () {
+        gameState.roundTimerSec = Math.min(180, gameState.roundTimerSec + 5);
+        document.getElementById("settingsTimerDisplay").textContent = gameState.roundTimerSec + "s";
+      });
+
+      document.getElementById("btnCloseSettings").addEventListener("click", function () {
+        const minPts = Math.max(1, Math.min(50, Number(document.getElementById("inputMinPts").value) || 1));
+        const maxPts = Math.max(minPts, Math.min(100, Number(document.getElementById("inputMaxPts").value) || 5));
+        gameState.minRewardPts = minPts;
+        gameState.maxRewardPts = maxPts;
+        document.getElementById("settingsModal").classList.remove("open");
+      });
+
+      syncHudLevel();
+      syncBgmButtons();
+    })();
+  </script>
+</body>
+</html>
